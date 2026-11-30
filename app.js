@@ -15,22 +15,6 @@ const SCAN_PAGE_URL = 'https://sdn1-sumbermulya.github.io/absen.html';
 // ===============================================
 // 2. FUNGSI FETCH (PENGGANTI google.script.run)
 // ===============================================
-// async function fetchAPI(action, payload = {}) {
-//     try {
-//         const response = await fetch(SCRIPT_URL, {
-//             method: 'POST',
-//             // Gunakan text/plain untuk menghindari error preflight CORS di browser
-//             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-//             body: JSON.stringify({ action: action, data: payload })
-//         });
-//         const result = await response.json();
-//         return result;
-//     } catch (error) {
-//         console.error("API Error:", error);
-//         throw new Error('Gagal menghubungi server. Periksa koneksi internet Anda.');
-//     }
-// }
-
 async function fetchAPI(action, data = {}) {
     return new Promise((resolve, reject) => {
         const callbackName = 'gasCallback_' + Date.now() + '_' +
@@ -48,7 +32,7 @@ async function fetchAPI(action, data = {}) {
         const timeout = setTimeout(() => {
             cleanup();
             reject(new Error('Request timeout dari server GAS'));
-        }, 30000);
+        }, 60000);
 
         function cleanup() {
             clearTimeout(timeout);
@@ -478,8 +462,7 @@ function openScanPage() {
             renderManualTable(res.data, tanggal);
             updateChartAbsensi(jumlahTotalSiswa,jumlahBelumAbsen);
         } else {
-            console.error("Terjadi Kesalahan BelumAbsen");
-            console.log(res);
+            console.error("Terjadi Kesalahan BelumAbsen", res);
         }
     } catch (err) {
         console.error("Terjadi Kesalahan", err);
@@ -494,15 +477,13 @@ async function loadJumlahStatus() {
         const res = await fetchAPI('getJumlahStatusTanggal', { token: TOKEN, today: today });
         if (res.success) {
             const data = res.data;
-            console.log(data);
             document.getElementById('jumlahHadir').textContent = data.hadir;
             document.getElementById('jumlahTerlambat').textContent = data.terlambat;
             document.getElementById('jumlahSakit').textContent = data.sakit;
             document.getElementById('jumlahIzin').textContent = data.izin;
             document.getElementById('jumlahAlfa').textContent = data.alfa;
         } else {
-            console.error("Gagal load JumlahStatus");
-            console.log(res);
+            console.error("Gagal load JumlahStatus", res);
         }
     } catch (err) {
         console.error("Gagal load pengaturan", err);
@@ -524,8 +505,7 @@ async function bukaSetting() {
             document.getElementById('tkepalaSekolah').textContent = res.kepalaSekolah || '-';
             document.getElementById('tnip').textContent = res.nip || '-';
         } else {
-            console.error("Gagal load Setting");
-            console.log(res);
+            console.error("Gagal load Setting", res);
         }
     } catch (err) {
         console.error("Gagal load pengaturan", err);
@@ -584,7 +564,7 @@ async function getSemuaSiswa(kelas, callback) {
         }
     } catch(err) {
         showToast('Gagal mengambil data siswa.', 'error');
-        console.log(err);
+        console.error(err);
     }
     document.getElementById('loadtabel').classList.add('hidden');
 }
@@ -967,18 +947,30 @@ async function downloadKartuPDF(e) {
 // 10. MANUAL ABSENSI
 // ===============================================
 async function loadDaftarKelas() {
-    try {
+    try {  
+        const selectIds = ["filter-kelas","filterManual","kelas"];
         const res = await fetchAPI('getDaftarKelas', {});
         if (!res.success) return;
-        ['filter-kelas', 'filterManual', 'kelas'].forEach(id => {
+        selectIds.forEach(function(id) {
             const select = document.getElementById(id);
-            if (select) {
-                select.innerHTML = '<option value="">Semua Kelas</option>';
-                res.data.forEach(k => select.innerHTML += `<option value="${k}">Kelas ${k}</option>`);
-            }
+            if (!select) return;
+            select.innerHTML = "";
+            const optionSemua = document.createElement("option");
+            optionSemua.value = "";
+            optionSemua.textContent = "Semua Kelas";
+            optionSemua.selected = true;
+            select.appendChild(optionSemua);
+            res.data.forEach(function(kelas) {
+                const option = document.createElement("option");
+                option.value = kelas;
+                option.textContent = "Kelas " + kelas;
+                select.appendChild(option);
+            });
+            select.value = "";
         });
     } catch (err) {
-        console.error("Error loadKelas", err);
+        showToast("Gagal mengambil daftar kelas:", "error");
+        console.error("Gagal mengambil daftar kelas:", err);
     }
 }
 async function simpanStatusManual(siswaId, tanggal) {
@@ -996,8 +988,11 @@ async function simpanStatusManual(siswaId, tanggal) {
     }
   }
 async function konfirmasiAlfaMassal() {
-    const tanggal = document.getElementById('btnAlfa').dataset.tanggal;
+    const btnAlfa = document.getElementById('btnAlfa');
+    const oribtn = btnAlfa.innerHTML;
+    const tanggal = btnAlfa.dataset.tanggal;
     const kelas = document.getElementById('filterManual').value;
+    btnAlfa.innerHTML = `<i class="ph ph-spinner animate-spin mr-2"></i>Loading...`;
     showAlert({
       type: "question",
       title: "Tandai Semua Sebagai Alfa?",
@@ -1010,17 +1005,21 @@ async function konfirmasiAlfaMassal() {
         try {
             const res = await fetchAPI('tandaiAlfaMassal', {token:TOKEN, tanggal:tanggal, kelas:kelas});
             if (res.success) {
-              showToast(res.jumlah + ' Siswa ditandai Alfa.', 'success');
-              loadSiswaBelumAbsen(); // refresh daftar (siswa yang sudah disimpan akan hilang dari daftar)
+                btnAlfa.innerHTML = oribtn;
+                showToast(res.jumlah + ' Siswa ditandai Alfa.', 'success');
+                loadSiswaBelumAbsen(); // refresh daftar (siswa yang sudah disimpan akan hilang dari daftar)
             } else {
-              showToast('Terjadi kesalahan : ' + res.message, 'error');
+                btnAlfa.innerHTML = oribtn;
+                showToast('Terjadi kesalahan : ' + res.message, 'error');
             }
         } catch (err) {
+            btnAlfa.innerHTML = oribtn;
             console.error("Error tandai AlfaMassal", err);
         }
       },
 
       onCancel: function () {
+        btnAlfa.innerHTML = oribtn;
         // console.log("dibatalkan");
       }
     });
@@ -1281,13 +1280,13 @@ function tampilkanAbsensi(res) {
             pageLength: 25,
             responsive: true,
             lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'Semua']],
-            order: [[0, 'asc']],
+            order: [[0, 'asc'],[5, 'asc']],
             language: {
                 search: 'Cari Data:',
                 lengthMenu: 'Tampil _MENU_ data',
                 info: 'Menampilkan _START_ s/d _END_ dari _TOTAL_ data',
                 infoEmpty: '0 data',
-                zeroRecords: 'Pencarian tidak ditemukan',
+                zeroRecords: 'Hasil tidak ditemukan',
                 paginate: { next: 'Next', previous: 'Prev' }
             }
         });
