@@ -1041,7 +1041,7 @@ document.getElementById('btnfilter').addEventListener('click', async function() 
     tabel.classList.add('opacity-50');
 
     try {
-        const res = await fetchAPI('getSiswaBelumAbsen', { token: TOKEN, tanggal, kelas });
+        const res = await fetchAPI('getSiswaBelumAbsen', { token: TOKEN, tanggal: tanggal, kelas: kelas });
         if (res.success) {
             renderManualTable(res.data || [], tanggal);
             if(res.data.length === 0) showToast(`Semua siswa ${kelas ? 'kelas '+kelas : ''} sudah absen.`, 'info');
@@ -1209,7 +1209,7 @@ async function loadAbsensi() {
     container.innerHTML = '<div class="text-center py-10"><i class="ph ph-spinner animate-spin text-3xl text-green-800"></i><p class="mt-2 text-sm text-gray-500">Mencari data rekap...</p></div>';
 
     try {
-        const res = await fetchAPI('getDataAbsensi', { token: TOKEN, kelas, filter, params });
+        const res = await fetchAPI('getDataAbsensi', { token: TOKEN, kelas: kelas, filter: filter, params: params });
         tampilkanAbsensi(res);
     } catch (err) {
         container.innerHTML = `<div class="p-4 bg-red-50 border border-red-100 text-red-600 rounded-lg text-sm text-center">Error: ${err.message}</div>`;
