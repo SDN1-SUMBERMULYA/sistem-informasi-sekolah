@@ -476,6 +476,7 @@ async function loadJumlahStatus() {
         const today = new Date().toISOString().split('T')[0];
         const res = await fetchAPI('getJumlahStatusTanggal', { token: TOKEN, today: today });
         if (res.success) {
+            console.log(res.data);
             const data = res.data;
             document.getElementById('jumlahHadir').textContent = data.hadir;
             document.getElementById('jumlahTerlambat').textContent = data.terlambat;
@@ -1014,6 +1015,7 @@ async function konfirmasiAlfaMassal() {
             }
         } catch (err) {
             btnAlfa.innerHTML = oribtn;
+            loadSiswaBelumAbsen();
             console.error("Error tandai AlfaMassal", err);
         }
       },
