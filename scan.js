@@ -1,7 +1,20 @@
 
 let html5QrCode = null;
 let scannerRunning = false;
+function setScanStatus(message, type = "normal") {
+    const el = document.getElementById("scan-status");
+    if (!el) return;
 
+    const colors = {
+        normal: "text-gray-500",
+        success: "text-green-600",
+        error: "text-red-600",
+        loading: "text-blue-600"
+    };
+
+    el.className = "mt-3 text-center text-sm " + (colors[type] || colors.normal);
+    el.textContent = message;
+}
 // ==========================================
 // START SCANNER
 // ==========================================
