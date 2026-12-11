@@ -474,6 +474,9 @@ function openScanPage() {
 async function loadJumlahStatus() {
     try {
         const today = new Date().toISOString().split('T')[0];
+        // const today = new Intl.DateTimeFormat('en-CA', {
+        //     timeZone: 'Asia/Jakarta'
+        // }).format(new Date());
         const res = await fetchAPI('getJumlahStatusTanggal', { token: TOKEN, today: today });
         if (res.success) {
             console.log(res.data);
@@ -974,8 +977,12 @@ async function loadDaftarKelas() {
         console.error("Gagal mengambil daftar kelas:", err);
     }
 }
-async function simpanStatusManual(siswaId, tanggal) {
+async function simpanStatusManual(siswaId, tanggal, btn) {
+    const originalHTML = btn.innerHTML;
     try {
+        btn.disabled = true;
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = '<i class="ph ph-spinner animate-spin mr-1.5"></i><span>Menyimpan...</span>';
         const status = document.getElementById('status-' + siswaId).value;
         const res = await fetchAPI('setStatusManual', {token:TOKEN, siswaId:siswaId, tanggal:tanggal, status:status});
         if (res.success) {
@@ -986,6 +993,12 @@ async function simpanStatusManual(siswaId, tanggal) {
         }
     } catch (err) {
         console.error("Error simpanStatus", err);
+    } finally {
+        if (btn.isConnected) {
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
     }
   }
 async function konfirmasiAlfaMassal() {
@@ -1112,7 +1125,7 @@ function renderManualTable(data, tanggal) {
                 </select>
             </td>
             <td class="px-4 py-3 text-center w-32">
-                <button onclick="simpanStatusManual('${s.id}', '${tanggal}')" class="inline-flex items-center justify-center w-full px-3 py-1.5 border border-transparent shadow-sm text-xs font-semibold rounded-md text-white bg-green-700 hover:bg-green-800 transition">
+                <button onclick="simpanStatusManual('${s.id}', '${tanggal}', this)" class="inline-flex items-center justify-center w-full px-3 py-1.5 border border-transparent shadow-sm text-xs font-semibold rounded-md text-white bg-green-700 hover:bg-green-800 transition">
                     <i class="ph-fill ph-floppy-disk mr-1.5"></i>Simpan
                 </button>
             </td>
