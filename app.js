@@ -58,7 +58,6 @@ async function fetchAPI(action, data = {}) {
 // 3. GLOBAL VARIABLES
 // ===============================================
 let TOKEN = null;
-let html5QrCode = null;
 let chartAbsensi = null;
 let chartJumlahSiswa = null;
 let dataSemuaSiswa = [];
