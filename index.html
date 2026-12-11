@@ -309,16 +309,142 @@
                 </div>
 
                 <!-- PANEL 3: SCAN QR -->
-                <div id="panel-reports" role="tabpanel" class="tab-panel hidden fade-in">
-                    <div class="bg-white shadow-sm rounded-xl border border-gray-100 px-3 py-16 text-center flex flex-col items-center justify-center min-h-[400px]">
-                        <i class="ph-duotone ph-qr-code text-8xl text-green-200 mb-4"></i>
-                        <h3 class="text-xl font-bold text-gray-900">Scan Kode QR Siswa</h3>
-                        <p class="mt-2 text-sm text-gray-500 max-w-lg mx-auto">Kamera perangkat diperlukan untuk memindai QR Code. Klik tombol di bawah untuk membuka halaman scan kamera terpisah (tanpa perlu login ulang).</p>
-                        <button onclick="openScanPage()" class="mt-8 inline-flex items-center px-6 py-3 border border-transparent shadow-md text-base font-medium rounded-lg text-white bg-green-900 hover:bg-green-800 transition-colors">
-                            <i class="ph ph-barcode mr-2 text-xl"></i> Buka Kamera Scan
+                
+<div id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" class="tab-panel hidden fade-in">
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+
+        <!-- KOLOM KIRI: SCAN QR -->
+        <div class="lg:col-span-2">
+            <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden">
+
+                <div class="px-4 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900">
+                            <i class="ph ph-qr-code text-green-700 mr-1"></i>
+                            Scan QR Siswa
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1">Arahkan kamera ke kode QR siswa</p>
+                    </div>
+                    <span class="text-xs px-2 py-1 rounded-full bg-green-50 text-green-700">
+                        Scanner
+                    </span>
+                </div>
+
+                <div class="p-4">
+
+                    <!-- AREA KAMERA -->
+                    <div id="reader" class="w-full overflow-hidden rounded-xl bg-gray-50 border border-gray-200 min-h-[250px]">
+                        <div class="flex flex-col items-center justify-center py-16 text-gray-400">
+                            <i class="ph ph-camera text-6xl mb-3"></i>
+                            <p class="text-sm">Kamera belum diaktifkan</p>
+                        </div>
+                    </div>
+
+                    <!-- STATUS SCAN -->
+                    <div id="scan-status" class="mt-3 text-center text-sm text-gray-500">
+                        Siap melakukan pemindaian
+                    </div>
+
+                    <!-- TOMBOL SCAN -->
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <button onclick="startScanner()"
+                            id="btnStartScan"
+                            class="flex items-center justify-center gap-2 px-3 py-2.5 bg-green-800 hover:bg-green-900 text-white rounded-lg text-sm font-medium transition">
+                            <i class="ph ph-camera"></i>
+                            Mulai Scan
+                        </button>
+
+                        <button onclick="stopScanner()"
+                            id="btnStopScan"
+                            class="flex items-center justify-center gap-2 px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition">
+                            <i class="ph ph-stop-circle"></i>
+                            Stop Scan
                         </button>
                     </div>
+
                 </div>
+            </div>
+        </div>
+
+
+        <!-- KOLOM KANAN: HASIL ABSENSI -->
+        <div class="lg:col-span-3">
+            <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden">
+
+                <!-- HEADER -->
+                <div class="px-4 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900">
+                            <i class="ph ph-clipboard-text text-green-700 mr-1"></i>
+                            Hasil Absensi Siswa
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1" id="scan-date">
+                            Daftar siswa yang berhasil melakukan absensi
+                        </p>
+                    </div>
+
+                    <button onclick="loadTodayAttendance()"
+                        class="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-green-800 bg-green-50 hover:bg-green-100 rounded-lg">
+                        <i class="ph ph-arrows-clockwise"></i>
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- STATISTIK -->
+                <div class="grid grid-cols-2 gap-3 p-4 border-b border-gray-100">
+
+                    <div class="bg-green-50 rounded-xl p-3">
+                        <p class="text-xs text-green-700">Berhasil Absen</p>
+                        <h4 id="total-scanned" class="text-2xl font-bold text-green-800 mt-1">0</h4>
+                    </div>
+
+                    <div class="bg-blue-50 rounded-xl p-3">
+                        <p class="text-xs text-blue-700">Tanggal</p>
+                        <h4 id="attendance-date" class="text-sm font-semibold text-blue-800 mt-2">-</h4>
+                    </div>
+
+                </div>
+
+                <!-- TABEL HASIL -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3">No</th>
+                                <th class="px-4 py-3">Nama Siswa</th>
+                                <th class="px-4 py-3">Kelas</th>
+                                <th class="px-4 py-3">Waktu</th>
+                                <th class="px-4 py-3">Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="attendance-list" class="divide-y divide-gray-100">
+
+                            <tr>
+                                <td colspan="5" class="px-4 py-12 text-center text-gray-400">
+                                    <i class="ph ph-users text-4xl block mb-2"></i>
+                                    Belum ada data absensi
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="px-4 py-3 border-t border-gray-100 flex justify-between items-center">
+                    <span class="text-xs text-gray-400" id="attendance-info">
+                        Menampilkan data absensi hari ini
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
 
                 <!-- PANEL 4: ABSENSI MANUAL -->
                 <div id="panel-set" role="tabpanel" class="tab-panel hidden fade-in">
