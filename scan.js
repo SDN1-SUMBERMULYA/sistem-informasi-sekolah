@@ -89,10 +89,7 @@ async function onScanSuccess(decodedText) {
     `);
 
     try {
-        const res = await callApi('recordAbsensi', {
-            token: TOKEN,
-            qrValue: decodedText
-        });
+        const res = await fetchAPI('recordAbsensi', {token: TOKEN, qrValue: decodedText});
         document.getElementById('empty-state').classList.add('hidden');
 
         // Hapus elemen loading setelah server merespons
