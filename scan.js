@@ -69,12 +69,10 @@ async function startScanner() {
         );
     }
 }
-const beepSound = new Audio("/beep_short.ogg");
+
 async function onScanSuccess(decodedText) {
     if (scanLock) return;
     scanLock = true;
-    beepSound.currentTime = 0;
-    beepSound.play().catch(err => console.log(err));
 
     const resultBox = document.getElementById('scan-result');
 
@@ -99,6 +97,7 @@ async function onScanSuccess(decodedText) {
         let html = "";
 
         if (res.success) {
+            speakResult(`Absensi berhasil. ${res.nama}. Kelas ${res.kelas}. ${res.status}`);
             html = `
                 <div class="bg-green-100 border border-green-200 rounded-xl py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
                   <div class="flex items-center gap-2">
@@ -116,6 +115,7 @@ async function onScanSuccess(decodedText) {
                   </div>
                 </div>`;
         } else if (res.duplicate) {
+            speakResult(`${res.message.nama}. Siswa sudah melakukan absensi.`);
             html = `
                 <div class="bg-yellow-100 border border-yellow-200 rounded-xl py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
                   <div class="flex items-center gap-2">
@@ -129,6 +129,7 @@ async function onScanSuccess(decodedText) {
                   </div>
                 </div>`;
         } else {
+            speakResult('QR tidak valid. Silakan coba kembali.');
             html = `
                 <div class="bg-red-200 border border-red-300 rounded-xl py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
                   <div class="flex items-center gap-2">
@@ -169,6 +170,55 @@ async function onScanSuccess(decodedText) {
         scanLock = false;
     }, 5000);
 }
+
+
+const beepSound = new Audio("/beep_short.ogg");
+function speakResult(text) {
+    // Fungsi fallback beep
+    function playBeep() {
+        if (beepSound) {
+            beepSound.currentTime = 0;
+            beepSound.play().catch(err => {
+                console.log('Beep gagal diputar:', err);
+            });
+        }
+    }
+
+    // Jika browser tidak mendukung TTS
+    if (!('speechSynthesis' in window)) {
+        playBeep();
+        console.log('Browser tidak mendukung Text-to-Speech');
+        return;
+    }
+
+    // Hentikan suara sebelumnya
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = 'id-ID';
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    // Jika TTS gagal
+    utterance.onerror = function () {
+        playBeep();
+    };
+
+    // Jika TTS berhasil dimulai
+    utterance.onstart = function () {
+        console.log('TTS berhasil dijalankan');
+    };
+
+    try {
+        window.speechSynthesis.speak(utterance);
+    } catch (err) {
+        console.log('TTS error:', err);
+        playBeep();
+    }
+}
+
 
 // ==========================================
 // STOP SCANNER
