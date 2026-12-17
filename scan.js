@@ -25,52 +25,75 @@ async function startScanner() {
 
     if (scannerRunning) return;
 
-    html5QrCode = new Html5Qrcode('reader');
+    try {
 
-    Html5Qrcode.getCameras().then(function (devices) {
+        html5QrCode = new Html5Qrcode("reader");
 
-        if (devices && devices.length) {
+        setScanStatus("Mencari kamera...", "loading");
 
-            // Menggunakan kamera terakhir yang terdeteksi
-            const cameraId = devices[devices.length - 1].id;
+        const devices = await Html5Qrcode.getCameras();
 
-            setScanStatus("Mengaktifkan kamera...", "loading");
-
-            html5QrCode.start(cameraId, { fps: 10, qrbox: { width: 250, height: 250 } }, onScanSuccess).then(() => {
-                scannerRunning = true;
-
-                setScanStatus(
-                    "Kamera aktif. Silakan scan QR siswa.",
-                    "success"
-                );
-
-                document.getElementById("btnStartScan").disabled = true;
-                document.getElementById("btnStopScan").disabled = false;
-
-            }).catch(function (err) {
-
-                console.error("Gagal mengaktifkan scanner:", err);
-
-                setScanStatus("Gagal mengaktifkan kamera.", "error");
-
-            });
-
-        } else {
-
+        if (!devices || devices.length === 0) {
             setScanStatus("Kamera tidak ditemukan.", "error");
-
+            return;
         }
 
-    }).catch(function (err) {
+        // Pilih kamera terakhir
+        const cameraId = devices[devices.length - 1].id;
 
-        console.error("Gagal mendapatkan kamera:", err);
+        setScanStatus("Mengaktifkan kamera...", "loading");
 
-        setScanStatus("Tidak dapat mengakses kamera.", "error");
+        await html5QrCode.start(
+            cameraId,
+            {
+                fps: 10,
+                qrbox: {
+                    width: 250,
+                    height: 250
+                }
+            },
+            onScanSuccess
+        );
 
-    });
+        scannerRunning = true;
+
+        setScanStatus(
+            "Kamera aktif. Silakan scan QR siswa.",
+            "success"
+        );
+
+        document.getElementById("btnStartScan").disabled = true;
+        document.getElementById("btnStopScan").disabled = false;
+
+    } catch (err) {
+
+        console.error("Gagal mengaktifkan scanner:", err);
+
+        scannerRunning = false;
+
+        setScanStatus(
+            "Gagal mengaktifkan kamera: " + err,
+            "error"
+        );
+    }
 }
+function onScanSuccess(decodedText, decodedResult) {
 
+    console.log("QR berhasil dibaca:", decodedText);
 
+    // Mencegah pemrosesan QR berulang
+    if (!decodedText) return;
+
+    // Hentikan sementara scanner jika diperlukan
+    // scannerRunning = true;
+
+    setScanStatus("QR berhasil dipindai. Memproses data...", "loading");
+
+    // Proses data QR
+    console.log("Isi QR:", decodedText);
+
+    // Lanjutkan proses absensi di sini
+}
 
 // ==========================================
 // STOP SCANNER
