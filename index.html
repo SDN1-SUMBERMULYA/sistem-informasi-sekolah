@@ -407,30 +407,16 @@
                 </div>
 
                 <!-- TABEL HASIL -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
-                            <tr>
-                                <th class="px-4 py-3">No</th>
-                                <th class="px-4 py-3">Nama Siswa</th>
-                                <th class="px-4 py-3">Kelas</th>
-                                <th class="px-4 py-3">Waktu</th>
-                                <th class="px-4 py-3">Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="attendance-list" class="divide-y divide-gray-100">
-
-                            <tr>
-                                <td colspan="5" class="px-4 py-12 text-center text-gray-400">
-                                    <i class="ph ph-users text-4xl block mb-2"></i>
-                                    Belum ada data absensi
-                                </td>
-                            </tr>
-
-                        </tbody>
-                    </table>
+                
+                <div class="overflow-x-auto bg-white rounded-xl border border-gray-100">
+                    <div id="scan-result" class="space-y-3">
+                        <div id="empty-state" class="py-12 text-center text-gray-400">
+                            <i class="ph ph-users text-4xl block mb-2"></i>
+                            <p>Belum ada data absensi</p>
+                        </div>
+                    </div>
                 </div>
+
 
                 <!-- FOOTER -->
                 <div class="px-4 py-3 border-t border-gray-100 flex justify-between items-center">
