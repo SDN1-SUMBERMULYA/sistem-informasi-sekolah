@@ -1,4 +1,3 @@
-
 let html5QrCode = null;
 let scannerRunning = false;
 let scanLock = false;
@@ -231,19 +230,26 @@ async function stopScanner() {
 
     if (!html5QrCode || !scannerRunning) return;
 
-    html5QrCode.stop().then(function () {
+    try {
+        await html5QrCode.stop();
 
         scannerRunning = false;
 
-        setScanStatus("Kamera berhasil dihentikan.", "normal");
+        // Tampilkan placeholder kamera
+        document.getElementById("reader").innerHTML = `
+            <div class="flex flex-col items-center justify-center py-16 text-gray-400">
+                <i class="ph ph-camera-slash text-6xl mb-3"></i>
+                <p class="text-sm">Kamera belum diaktifkan</p>
+            </div>
+        `;
+
+        setScanStatus("Kamera dihentikan.", "normal");
 
         document.getElementById("btnStartScan").disabled = false;
         document.getElementById("btnStopScan").disabled = true;
 
-    }).catch(function (err) {
-
+    } catch (err) {
+        setScanStatus("Gagal menghentikan scanner.", "error");
         console.error("Gagal menghentikan scanner:", err);
-
-    });
+    }
 }
-
