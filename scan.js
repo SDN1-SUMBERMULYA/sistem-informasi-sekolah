@@ -27,9 +27,27 @@ async function startScanner() {
 
     try {
 
-        html5QrCode = new Html5Qrcode("reader");
+        setScanStatus("Memeriksa kamera...", "loading");
 
-        setScanStatus("Mencari kamera...", "loading");
+        // Bersihkan instance sebelumnya
+        if (html5QrCode) {
+            try {
+                await html5QrCode.stop();
+            } catch (e) {
+                console.log("Scanner sebelumnya tidak aktif.");
+            }
+
+            try {
+                await html5QrCode.clear();
+            } catch (e) {
+                console.log("Gagal membersihkan scanner lama.");
+            }
+
+            html5QrCode = null;
+        }
+
+        // Buat instance baru
+        html5QrCode = new Html5Qrcode("reader");
 
         const devices = await Html5Qrcode.getCameras();
 
@@ -37,6 +55,8 @@ async function startScanner() {
             setScanStatus("Kamera tidak ditemukan.", "error");
             return;
         }
+
+        console.log("Daftar kamera:", devices);
 
         // Pilih kamera terakhir
         const cameraId = devices[devices.length - 1].id;
@@ -50,9 +70,11 @@ async function startScanner() {
                 qrbox: {
                     width: 250,
                     height: 250
-                }
+                },
+                aspectRatio: 1.0
             },
-            onScanSuccess
+            onScanSuccess,
+            onScanFailure
         );
 
         scannerRunning = true;
@@ -67,16 +89,17 @@ async function startScanner() {
 
     } catch (err) {
 
-        console.error("Gagal mengaktifkan scanner:", err);
+        console.error("Gagal mengaktifkan kamera:", err);
 
         scannerRunning = false;
 
         setScanStatus(
-            "Gagal mengaktifkan kamera: " + err,
+            "Gagal mengaktifkan kamera. Tutup aplikasi lain yang menggunakan kamera, kemudian coba kembali.",
             "error"
         );
     }
 }
+
 function onScanSuccess(decodedText, decodedResult) {
 
     console.log("QR berhasil dibaca:", decodedText);
@@ -95,6 +118,10 @@ function onScanSuccess(decodedText, decodedResult) {
     // Lanjutkan proses absensi di sini
 }
 
+function onScanFailure(error) {
+    // Tidak perlu menampilkan error setiap frame.
+}
+
 // ==========================================
 // STOP SCANNER
 // ==========================================
@@ -103,19 +130,22 @@ async function stopScanner() {
 
     if (!html5QrCode || !scannerRunning) return;
 
-    html5QrCode.stop().then(function () {
+    try {
+
+        await html5QrCode.stop();
 
         scannerRunning = false;
-
-        setScanStatus("Kamera berhasil dihentikan.", "normal");
 
         document.getElementById("btnStartScan").disabled = false;
         document.getElementById("btnStopScan").disabled = true;
 
-    }).catch(function (err) {
+        setScanStatus("Kamera berhasil dihentikan.", "success");
 
-        console.error("Gagal menghentikan scanner:", err);
+    } catch (err) {
 
-    });
+        console.error("Gagal menghentikan kamera:", err);
+
+        setScanStatus("Gagal menghentikan kamera.", "error");
+    }
 }
 
