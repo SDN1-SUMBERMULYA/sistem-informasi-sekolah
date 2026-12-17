@@ -27,44 +27,15 @@ async function startScanner() {
 
     try {
 
-        setScanStatus("Memeriksa kamera...", "loading");
-
-        // Bersihkan instance sebelumnya
-        if (html5QrCode) {
-            try {
-                await html5QrCode.stop();
-            } catch (e) {
-                console.log("Scanner sebelumnya tidak aktif.");
-            }
-
-            try {
-                await html5QrCode.clear();
-            } catch (e) {
-                console.log("Gagal membersihkan scanner lama.");
-            }
-
-            html5QrCode = null;
-        }
-
-        // Buat instance baru
-        html5QrCode = new Html5Qrcode("reader");
-
-        const devices = await Html5Qrcode.getCameras();
-
-        if (!devices || devices.length === 0) {
-            setScanStatus("Kamera tidak ditemukan.", "error");
-            return;
-        }
-
-        console.log("Daftar kamera:", devices);
-
-        // Pilih kamera terakhir
-        const cameraId = devices[devices.length - 1].id;
-
         setScanStatus("Mengaktifkan kamera...", "loading");
 
+        // Buat instance scanner
+        html5QrCode = new Html5Qrcode("reader");
+
         await html5QrCode.start(
-            cameraId,
+            {
+                facingMode: "user"
+            },
             {
                 fps: 10,
                 qrbox: {
@@ -74,7 +45,7 @@ async function startScanner() {
                 aspectRatio: 1.0
             },
             onScanSuccess,
-            onScanFailure
+            function () {}
         );
 
         scannerRunning = true;
@@ -89,14 +60,15 @@ async function startScanner() {
 
     } catch (err) {
 
-        console.error("Gagal mengaktifkan kamera:", err);
+        console.error("Detail error kamera:", err);
 
         scannerRunning = false;
 
         setScanStatus(
-            "Gagal mengaktifkan kamera. Tutup aplikasi lain yang menggunakan kamera, kemudian coba kembali.",
+            "Gagal mengaktifkan kamera: " + err.name,
             "error"
         );
+
     }
 }
 
