@@ -4,6 +4,9 @@ let scannerRunning = false;
 let scanLock = false;
 let audioContext;
 let beepBuffer;
+const date = new Date();
+const nowDate = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+document.getElementById('attendance-date').textContent = nowDate;
 
 async function initBeep() {
     try {
@@ -148,10 +151,10 @@ async function onScanSuccess(decodedText) {
         if (res.success) {
             speakResult(`${res.nama}. Kelas ${res.kelas}. ${res.status}`);
             html = `
-                <div class="bg-green-100 border border-green-200 rounded-xl py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
+                <div class="bg-green-100 border border-green-200 rounded-xl m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
                   <div class="flex items-center gap-2">
                     <div class="bg-green-900 border-2 border-green-900 flex h-8 items-center justify-center rounded-full w-8">
-                      <i class="fa fa-check text-white font-bold"></i>
+                      <i class="ph ph-check-circle text-white font-bold"></i>
                     </div>
                     <div>
                       <p class="font-bold text-green-900">${res.nama}</p>
@@ -159,17 +162,17 @@ async function onScanSuccess(decodedText) {
                     </div>
                   </div>
                   <div class="text-right">
-                    <span class="inline-block bg-green-900 text-white text-xs font-bold px-2 py-1 rounded-md mb-1">${res.status}</span>
+                    <span class="inline-block bg-green-900 text-white text-xs font-bold px-2  m-1 !my-0.5 py-1 rounded-md mb-1">${res.status}</span>
                     <p class="text-xs">${res.jam}</p>
                   </div>
                 </div>`;
         } else if (res.duplicate) {
             speakResult(`${res.message.nama} sudah melakukan absensi.`);
             html = `
-                <div class="bg-yellow-100 border border-yellow-200 rounded-xl py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
+                <div class="bg-yellow-100 border border-yellow-200 rounded-xl  m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
                   <div class="flex items-center gap-2">
                     <div class="bg-yellow-900 border-2 border-yellow-900 flex h-8 items-center justify-center rounded-full w-8">
-                      <i class="fa fa-triangle-exclamation text-white font-bold"></i>
+                      <i class="ph ph-warning-circle text-white font-bold"></i>
                     </div>
                     <div>
                       <p class="font-bold text-yellow-900">${res.message.nama}</p>
@@ -180,10 +183,10 @@ async function onScanSuccess(decodedText) {
         } else {
             speakResult('QR tidak valid. Silakan coba kembali.');
             html = `
-                <div class="bg-red-200 border border-red-300 rounded-xl py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
+                <div class="bg-red-200 border border-red-300 rounded-xl  m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
                   <div class="flex items-center gap-2">
                     <div class="bg-red-900 border-2 border-red-900 flex h-8 items-center justify-center rounded-full w-8">
-                      <i class="fa fa-xmark text-white font-bold"></i>
+                      <i class="ph ph-x-circle text-white font-bold"></i>
                     </div>
                     <div>
                       <p class="font-bold text-red-900">Terjadi kesalahan!</p>
@@ -201,10 +204,10 @@ async function onScanSuccess(decodedText) {
         if (loadingEl) loadingEl.remove();
 
         resultBox.insertAdjacentHTML("afterbegin", `
-            <div class="bg-red-200 border border-red-300 rounded-xl py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
+            <div class="bg-red-200 border border-red-300 rounded-xl  m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
                   <div class="flex items-center gap-2">
                     <div class="bg-red-900 border-2 border-red-900 flex h-8 items-center justify-center rounded-full w-8">
-                      <i class="fa fa-xmark text-white font-bold"></i>
+                      <i class="ph ph-warning-diamond text-white font-bold"></i>
                     </div>
                     <div>
                       <p class="font-bold text-red-900">Gagal menghubungi server!</p>
