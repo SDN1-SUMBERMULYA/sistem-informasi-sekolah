@@ -36,18 +36,7 @@ async function startScanner() {
 
             setScanStatus("Mengaktifkan kamera...", "loading");
 
-            html5QrCode.start(
-                cameraId,
-                {
-                    fps: 10,
-                    qrbox: {
-                        width: 250,
-                        height: 250
-                    }
-                },
-                onScanSuccess
-            ).then(function () {
-
+            html5QrCode.start(cameraId, { fps: 10, qrbox: { width: 250, height: 250 } }, onScanSuccess).then(() => {
                 scannerRunning = true;
 
                 setScanStatus(
