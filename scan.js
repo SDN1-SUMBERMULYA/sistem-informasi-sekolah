@@ -1,3 +1,4 @@
+
 let html5QrCode = null;
 let scannerRunning = false;
 let scanLock = false;
@@ -98,25 +99,16 @@ async function startScanner() {
         );
 
         scannerRunning = true;
-
-        setScanStatus(
-            "Kamera aktif. Silakan scan QR siswa.",
-            "success"
-        );
-
+        document.getElementById('btnStartScan').classList.add('hidden');
+        document.getElementById('btnStopScan').classList.remove('hidden');
+        setScanStatus("Kamera aktif. Silakan scan QR siswa.","success");
         document.getElementById("btnStartScan").disabled = true;
         document.getElementById("btnStopScan").disabled = false;
 
     } catch (err) {
-
-        console.error("Gagal mengaktifkan scanner:", err);
-
         scannerRunning = false;
-
-        setScanStatus(
-            "Gagal mengaktifkan kamera: " + err,
-            "error"
-        );
+        console.error("Gagal mengaktifkan scanner:", err);
+        setScanStatus("Gagal mengaktifkan kamera: " + err,"error");
     }
 }
 // const beepSound = new Audio("/beep_short.ogg");
@@ -244,7 +236,8 @@ async function stopScanner() {
         `;
 
         setScanStatus("Kamera dihentikan.", "normal");
-
+        document.getElementById('btnStartScan').classList.remove('hidden');
+        document.getElementById('btnStopScan').classList.add('hidden');
         document.getElementById("btnStartScan").disabled = false;
         document.getElementById("btnStopScan").disabled = true;
 
