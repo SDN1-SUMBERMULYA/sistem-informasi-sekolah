@@ -7,6 +7,7 @@ let beepBuffer;
 const date = new Date();
 const nowDate = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 document.getElementById('attendance-date').textContent = nowDate;
+document.getElementById('total-scanned').textContent = siswaSudahAbsen;
 
 async function initBeep() {
     try {
