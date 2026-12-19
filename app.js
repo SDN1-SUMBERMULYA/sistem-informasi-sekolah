@@ -147,6 +147,7 @@ function showApp(nama, role) {
     getSemuaSiswa('', () => {
         loadDaftarKelas();
         loadSiswaBelumAbsen();
+        loadSiswaAbsen();
     });
     bukaSetting();
     loadJumlahStatus();
@@ -457,13 +458,11 @@ async function loadSiswaAbsen() {
         if (res.success) {
             renderSudahAbsenTable(res.data, tanggal);
         } else {
-            showToast('Error', 'error');
+            showToast('Gagal mengambil data siswa.', 'error');
         }
     } catch(err) {
         showToast('Gagal mengambil data siswa.', 'error');
         console.error(err);
-    } finally {
-        console.log(res.data);
     }
     document.getElementById('loadtabel').classList.add('hidden');
 }
