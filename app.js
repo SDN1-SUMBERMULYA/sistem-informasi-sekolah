@@ -453,15 +453,17 @@ function closeAlert() {
 async function loadSiswaAbsen() {
     try {
         const tgl = new Date();
-        const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: '2026-12-19', kelas: '' });
+        const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: tgl, kelas: '' });
         if (res.success) {
             renderSudahAbsenTable(res.data, tanggal);
         } else {
-            showToast(res.message, 'error');
+            showToast('Error', 'error');
         }
     } catch(err) {
         showToast('Gagal mengambil data siswa.', 'error');
         console.error(err);
+    } finally {
+        console.log(res.data);
     }
     document.getElementById('loadtabel').classList.add('hidden');
 }
