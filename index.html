@@ -394,7 +394,16 @@
                 
                 <div class="overflow-x-auto bg-white rounded-xl border border-gray-100">
                     <div class="h-screen space-y-3">
-                        <table id="scan-result" class="min-w-full divide-y divide-gray-300"></table>
+                        <table id="scan-result" class="min-w-full divide-y divide-gray-300">
+                            <thead class="bg-gray-100">
+                                <tr class="h-10">
+                                    <th class="px-4 py-2 text-left text-sm font-semibold text-gray-800 border-r border-gray-200">Nama Siswa & NIS</th>
+                                    <th class="px-4 py-2 text-center text-sm font-semibold text-gray-800 border-r border-gray-200">Kelas</th>
+                                    <th class="px-4 py-2 text-center text-sm font-semibold text-gray-800">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableSudahAbsen" class="divide-y divide-gray-200 bg-white"></tbody>
+                        </table>
                         <div id="empty-state" class="py-12 text-center text-gray-400">
                             <i class="ph ph-users text-4xl block mb-2"></i>
                             <p>Belum ada data absensi</p>
