@@ -11,7 +11,6 @@ let jumlahTotalSiswa = 0;
 let dataSiswaGlobal = [];
 let halamanSaatIni = 1;
 let siswaPerHalaman = 10;
-let siswaSudahAbsen = 0;
 const qrCache = {};
 // scan
 let html5QrCode = null;
