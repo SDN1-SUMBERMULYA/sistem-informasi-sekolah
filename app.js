@@ -456,7 +456,7 @@ async function loadSiswaAbsen() {
         const tgl = new Date();
         const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: tgl, kelas: '' });
         if (res.success) {
-            renderSudahAbsenTable(res.data, tanggal);
+            renderSudahAbsenTable(res.data, tgl);
         } else {
             showToast('Gagal mengambil data siswa.', 'error');
         }
@@ -473,8 +473,12 @@ function renderSudahAbsenTable(data, tanggal) {
     if (!data || data.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="6" class="p-6 text-center text-gray-500">
-                    <i class="fa fa-info-circle mr-2"></i>
+                <td colspan="6" class="p-4 text-center text-gray-500">
+                    <i class="ph ph-users text-4xl block mb-2"></i>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="6" class="text-center text-gray-500">
                     Belum ada siswa yang absen pada tanggal ${tanggal}.
                 </td>
             </tr>
