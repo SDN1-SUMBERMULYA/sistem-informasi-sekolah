@@ -324,7 +324,7 @@
                             <i class="ph ph-qr-code text-green-700 mr-1"></i>
                             Scan QR Siswa
                         </h3>
-                        <p class="text-xs text-gray-500 mt-1">Arahkan kamera ke kode QR siswa</p>
+                        <p id="attendance-date" class="text-xs text-gray-500 mt-1"></p>
                     </div>
                     <span class="text-xs px-2 py-1 rounded-full bg-green-50 text-green-700">
                         Scanner
@@ -340,6 +340,7 @@
                             <p class="text-sm">Kamera belum diaktifkan</p>
                         </div>
                     </div>
+                    <div id="scanning"></div>
 
                     <!-- STATUS SCAN -->
                     <div id="scan-status" class="mt-3 text-center text-sm text-gray-500">
@@ -379,9 +380,7 @@
                             <i class="ph ph-clipboard-text text-green-700 mr-1"></i>
                             Hasil Absensi Siswa
                         </h3>
-                        <p class="text-xs text-gray-500 mt-1" id="scan-date">
-                            Daftar siswa yang berhasil melakukan absensi
-                        </p>
+                        <p class="text-xs text-gray-500 mt-1">Siswa sudah absensi <b id="total-scanned">0</b></p>
                     </div>
 
                     <button onclick="loadTodayAttendance()"
@@ -391,25 +390,11 @@
                     </button>
                 </div>
 
-                <!-- STATISTIK -->
-                <div class="grid grid-cols-2 gap-3 p-4 border-b border-gray-100">
-
-                    <div class="bg-green-50 rounded-xl p-3">
-                        <p class="text-xs text-green-700">Berhasil Absen</p>
-                        <h4 id="total-scanned" class="text-2xl font-bold text-green-800 mt-1">0</h4>
-                    </div>
-
-                    <div class="bg-blue-50 rounded-xl p-3">
-                        <p class="text-xs text-blue-700">Tanggal</p>
-                        <h4 id="attendance-date" class="text-sm font-semibold text-blue-800 mt-2">-</h4>
-                    </div>
-
-                </div>
-
-                <!-- TABEL HASIL -->
+                <!-- HASIL -->
                 
                 <div class="overflow-x-auto bg-white rounded-xl border border-gray-100">
-                    <div id="scan-result" class="h-screen space-y-3">
+                    <div class="h-screen space-y-3">
+                        <table id="scan-result" class="min-w-full divide-y divide-gray-300"></table>
                         <div id="empty-state" class="py-12 text-center text-gray-400">
                             <i class="ph ph-users text-4xl block mb-2"></i>
                             <p>Belum ada data absensi</p>
