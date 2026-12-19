@@ -6,14 +6,14 @@
  */
 
 // ===============================================
-// 1. KONFIGURASI WEB APP URL 
+// KONFIGURASI WEB APP URL 
 // ===============================================
 // WAJIB GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQHq9Gw2aUajk2s9yhEQ8P7tlUAFxP7MmT4gIWkRNEJUC17t67Ot3aqVyHaY5J_6Zeeg/exec'; 
 const SCAN_PAGE_URL = 'https://sdn1-sumbermulya.github.io/absen.html';
 
 // ===============================================
-// 2. FUNGSI FETCH (PENGGANTI google.script.run)
+// FUNGSI FETCH (PENGGANTI google.script.run)
 // ===============================================
 async function fetchAPI(action, data = {}) {
     return new Promise((resolve, reject) => {
@@ -55,22 +55,7 @@ async function fetchAPI(action, data = {}) {
 }
 
 // ===============================================
-// 3. GLOBAL VARIABLES
-// ===============================================
-let TOKEN = null;
-let chartAbsensi = null;
-let chartJumlahSiswa = null;
-let dataSemuaSiswa = [];
-let sheetPengaturan = {};
-let jumlahTotalSiswa = 0;
-let dataSiswaGlobal = [];
-let halamanSaatIni = 1;
-let siswaPerHalaman = 10;
-let siswaSudahAbsen = 0;
-const qrCache = {};
-
-// ===============================================
-// 4. INIT / BOOTSTRAP APP (DOM Content Loaded)
+// INIT / BOOTSTRAP APP (DOM Content Loaded)
 // ===============================================
 document.addEventListener("DOMContentLoaded", async () => {
     // 1. Cek Token Login
@@ -100,8 +85,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 3. Setup Tanggal Default
     const today = new Date();
+    const nowDate = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('manual-tanggal').valueAsDate = today;
     document.getElementById('tanggal').valueAsDate = today;
+    document.getElementById('attendance-date').textContent = nowDate;
+    document.getElementById('total-scanned').textContent = siswaSudahAbsen;
 
     // 4. Setup Navigasi Tab
     initTabs();
@@ -143,7 +131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // ===============================================
-// 5. AUTH & APP VISIBILITY
+// AUTH & APP VISIBILITY
 // ===============================================
 function showLoginScreen() {
     setTimeout(() => {
@@ -279,7 +267,7 @@ async function executeLogout() {
 }
 
 // ===============================================
-// 6. UI & NAVIGATION HELPERS
+// UI & NAVIGATION HELPERS
 // ===============================================
 function initTabs() {
     const tabs = document.querySelectorAll('[role="tab"]');
@@ -470,7 +458,7 @@ function openScanPage() {
     }
   }
 // ===============================================
-// 7. PENGATURAN LOGIC
+// PENGATURAN LOGIC
 // ===============================================
 async function loadJumlahStatus() {
     try {
@@ -552,7 +540,7 @@ async function simpanSetting() {
 }
 
 // ===============================================
-// 8. DATA SISWA LOGIC
+// DATA SISWA LOGIC
 // ===============================================
 async function getSemuaSiswa(kelas, callback) {
     document.getElementById('loadtabel').classList.remove('hidden');
@@ -594,7 +582,7 @@ function renderTabelSiswa() {
             <tr class="h-10">
                 <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">NO</th>
                 <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Nama Siswa</th>
-                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">ID / QR</th>
+                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">NISN</th>
                 <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">L/P</th>
                 <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Kelas</th>
                 <th scope="col" class="px-4 py-2 text-left text-sm font-semibold">Aksi</th>
@@ -744,7 +732,7 @@ function gantiHalaman(halaman) {
 }
 
 // ===============================================
-// 9. QR CODE & KARTU PELAJAR
+// QR CODE & KARTU PELAJAR
 // ===============================================
 function showQR(nisn, nama, jk, kelas) {
     document.getElementById('qr-nama-siswa').innerText = nama;
@@ -949,7 +937,7 @@ async function downloadKartuPDF(e) {
 }
 
 // ===============================================
-// 10. MANUAL ABSENSI
+// MANUAL ABSENSI
 // ===============================================
 async function loadDaftarKelas() {
     try {  
@@ -1081,7 +1069,7 @@ function renderManualTable(data, tanggal) {
     table.innerHTML = `
         <thead class="bg-gray-100">
             <tr class="h-10">
-                <th class="px-4 py-2 text-left text-sm font-semibold text-gray-800 border-r border-gray-200">Nama Siswa & NIS</th>
+                <th class="px-4 py-2 text-left text-sm font-semibold text-gray-800 border-r border-gray-200">Nama Siswa</th>
                 <th class="px-4 py-2 text-center text-sm font-semibold text-gray-800 border-r border-gray-200">L/P</th>
                 <th class="px-4 py-2 text-center text-sm font-semibold text-gray-800 border-r border-gray-200">Kelas</th>
                 <th class="px-4 py-2 text-left text-sm font-semibold text-gray-800 border-r border-gray-200">Ubah Status</th>
@@ -1112,7 +1100,7 @@ function renderManualTable(data, tanggal) {
         tr.innerHTML = `
             <td class="px-4 py-3 border-r border-gray-100">
                 <div class="text-sm font-bold text-gray-900">${capitalizeWords(s.nama)}</div>
-                <div class="text-xs text-gray-500 mt-0.5">NIS: ${s.nis || '-'} | ID: ${s.id}</div>
+                <div class="text-xs text-gray-500 mt-0.5">NIS: ${s.nis || '-'} | NISN: ${s.id}</div>
             </td>
             <td class="px-4 py-3 text-center border-r border-gray-100">
                 <span class="inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${cssjk}">${s.jk === "L" ? "L" : "P"}</span>
@@ -1136,7 +1124,7 @@ function renderManualTable(data, tanggal) {
 }
 
 // ===============================================
-// 11. CHARTS & STATS
+// CHARTS & STATS
 // ===============================================
 function renderChartJumlahSiswa() {
     const jumlahPerKelas = {};
@@ -1194,7 +1182,7 @@ function updateChartAbsensi(jumlahTotal, jumlahBelumAbsen) {
 }
 
 // ===============================================
-// 12. REKAP ABSENSI LOGIC
+// REKAP ABSENSI LOGIC
 // ===============================================
 function ubahFilter() {
     const filter = document.getElementById('filter').value;
