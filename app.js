@@ -160,10 +160,6 @@ function showApp(nama, role) {
         if(activeTabBtn) activeTabBtn.click();
     }
     
-    const today = new Date();
-    const nowDate = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    document.getElementById('attendance-date').textContent = nowDate;
-    document.getElementById('total-scanned').textContent = siswaSudahAbsen;
     // Header Info
     const words = nama ? nama.split(/\s+/) : ["Admin"];
     const initials = words.length >= 2 ? words[0].charAt(0) + words[1].charAt(0) : words[0].substring(0, 2);
@@ -436,11 +432,6 @@ function closeAlert() {
     }, 200);
 }
 
-function openScanPage() {
-    const scanner = window.open(SCAN_PAGE_URL + '?token=' + encodeURIComponent(TOKEN), '_blank');
-    if (!scanner) showAlert({ type: 'warning', title: 'Popup Diblokir', message: 'Browser memblokir tab baru. Izinkan pop-up terlebih dahulu.' });
-}
-
   // ------------------- KEHADIRAN MANUAL (Sakit/Izin/Alfa) -------------------
   async function loadSiswaBelumAbsen() {
     try {
@@ -449,7 +440,6 @@ function openScanPage() {
         const res = await fetchAPI('getSiswaBelumAbsen', { token: TOKEN, tanggal: tanggal, kelas: kelas });
         if (res.success) {
             const jumlahBelumAbsen = res.data.length;
-            siswaSudahAbsen = jumlahTotalSiswa - jumlahBelumAbsen;
             renderManualTable(res.data, tanggal);
             updateChartAbsensi(jumlahTotalSiswa,jumlahBelumAbsen);
         } else {
@@ -1156,7 +1146,10 @@ function renderChartJumlahSiswa() {
 
 function updateChartAbsensi(jumlahTotal, jumlahBelumAbsen) {
     const jumlahSudahAbsen = jumlahTotal - jumlahBelumAbsen;
-    siswaSudahAbsen = jumlahSudahAbsen;
+    const today = new Date();
+    const nowDate = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('attendance-date').textContent = nowDate;
+    document.getElementById('total-scanned').textContent = jumlahSudahAbsen;
     const ctx = document.getElementById('chartAbsensi').getContext('2d');
     if (chartAbsensi) chartAbsensi.destroy();
 
