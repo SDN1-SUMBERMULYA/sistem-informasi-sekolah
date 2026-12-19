@@ -453,7 +453,7 @@ function closeAlert() {
 async function loadSiswaAbsen() {
     try {
         const tgl = new Date();
-        const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: tgl, kelas: '' });
+        const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: '2026-12-19', kelas: '' });
         if (res.success) {
             renderSudahAbsenTable(res.data, tanggal);
         } else {
