@@ -88,8 +88,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const nowDate = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('manual-tanggal').valueAsDate = today;
     document.getElementById('tanggal').valueAsDate = today;
-    document.getElementById('attendance-date').textContent = nowDate;
-    document.getElementById('total-scanned').textContent = siswaSudahAbsen;
 
     // 4. Setup Navigasi Tab
     initTabs();
@@ -154,7 +152,7 @@ function showApp(nama, role) {
     loadJumlahStatus();
 
     document.getElementById('loader').classList.add('hidden');
-    
+     
     // Tampilkan Tab Terakhir
     const savedTab = sessionStorage.getItem('activeTab');
     if (savedTab) {
@@ -162,6 +160,10 @@ function showApp(nama, role) {
         if(activeTabBtn) activeTabBtn.click();
     }
     
+    const today = new Date();
+    const nowDate = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('attendance-date').textContent = nowDate;
+    document.getElementById('total-scanned').textContent = siswaSudahAbsen;
     // Header Info
     const words = nama ? nama.split(/\s+/) : ["Admin"];
     const initials = words.length >= 2 ? words[0].charAt(0) + words[1].charAt(0) : words[0].substring(0, 2);
