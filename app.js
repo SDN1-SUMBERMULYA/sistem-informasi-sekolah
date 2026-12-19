@@ -66,6 +66,7 @@ let jumlahTotalSiswa = 0;
 let dataSiswaGlobal = [];
 let halamanSaatIni = 1;
 let siswaPerHalaman = 10;
+let siswaSudahAbsen = 0;
 const qrCache = {};
 
 // ===============================================
@@ -458,6 +459,7 @@ function openScanPage() {
         const res = await fetchAPI('getSiswaBelumAbsen', { token: TOKEN, tanggal: tanggal, kelas: kelas });
         if (res.success) {
             const jumlahBelumAbsen = res.data.length;
+            siswaSudahAbsen = jumlahTotalSiswa - jumlahBelumAbsen;
             renderManualTable(res.data, tanggal);
             updateChartAbsensi(jumlahTotalSiswa,jumlahBelumAbsen);
         } else {
@@ -1164,6 +1166,7 @@ function renderChartJumlahSiswa() {
 
 function updateChartAbsensi(jumlahTotal, jumlahBelumAbsen) {
     const jumlahSudahAbsen = jumlahTotal - jumlahBelumAbsen;
+    siswaSudahAbsen = jumlahSudahAbsen;
     const ctx = document.getElementById('chartAbsensi').getContext('2d');
     if (chartAbsensi) chartAbsensi.destroy();
 
