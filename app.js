@@ -449,6 +449,54 @@ function closeAlert() {
         console.error("Terjadi Kesalahan", err);
     }
   }
+
+async function loadSiswaAbsen() {
+    try {
+        const tgl = new Date();
+        const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: tgl, kelas: '' });
+        if (res.success) {
+            renderSudahAbsenTable(res.data, tanggal);
+        } else {
+            showToast(res.message, 'error');
+        }
+    } catch(err) {
+        showToast('Gagal mengambil data siswa.', 'error');
+        console.error(err);
+    }
+    document.getElementById('loadtabel').classList.add('hidden');
+}
+
+function renderSudahAbsenTable(data, tanggal) {
+    const tbody = document.getElementById('tableSudahAbsen');
+
+    if (!data || data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="p-6 text-center text-gray-500">
+                    <i class="fa fa-info-circle mr-2"></i>
+                    Belum ada siswa yang absen pada tanggal ${tanggal}.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = data.map((siswa, index) => `
+        <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">${index + 1}</td>
+            <td class="p-3 font-medium">${escapeHTML(siswa.nama)}</td>
+            <td class="p-3">${escapeHTML(siswa.nis)}</td>
+            <td class="p-3">${escapeHTML(siswa.kelas)}</td>
+            <td class="p-3">${escapeHTML(siswa.jk)}</td>
+            <td class="p-3">
+                <span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs">
+                    Sudah Absen
+                </span>
+            </td>
+        </tr>
+    `).join('');
+}
+
 // ===============================================
 // PENGATURAN LOGIC
 // ===============================================
@@ -460,7 +508,7 @@ async function loadJumlahStatus() {
         // }).format(new Date());
         const res = await fetchAPI('getJumlahStatusTanggal', { token: TOKEN, today: today });
         if (res.success) {
-            console.log(res.data);
+            // console.log(res.data);
             const data = res.data;
             document.getElementById('jumlahHadir').textContent = data.hadir;
             document.getElementById('jumlahTerlambat').textContent = data.terlambat;
@@ -1241,7 +1289,7 @@ function tampilkanAbsensi(res) {
                     <th class="px-3 py-3 text-left font-semibold text-gray-700">No</th>
                     <th class="px-3 py-3 text-left font-semibold text-gray-700">Tanggal</th>
                     <th class="px-3 py-3 text-left font-semibold text-gray-700">Jam</th>
-                    <th class="px-3 py-3 text-left font-semibold text-gray-700">ID Siswa</th>
+                    <th class="px-3 py-3 text-left font-semibold text-gray-700">NISN</th>
                     <th class="px-3 py-3 text-left font-semibold text-gray-700">Nama</th>
                     <th class="px-3 py-3 text-center font-semibold text-gray-700">Kelas</th>
                     <th class="px-3 py-3 text-center font-semibold text-gray-700">Status</th>
