@@ -85,7 +85,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 3. Setup Tanggal Default
     const today = new Date();
-    const nowDate = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('manual-tanggal').valueAsDate = today;
     document.getElementById('tanggal').valueAsDate = today;
 
@@ -463,6 +462,8 @@ async function loadSiswaAbsen() {
     } catch(err) {
         showToast('Gagal mengambil data siswa.', 'error');
         console.error(err);
+    } finally {
+        console.log(res.total);
     }
     document.getElementById('loadtabel').classList.add('hidden');
 }
