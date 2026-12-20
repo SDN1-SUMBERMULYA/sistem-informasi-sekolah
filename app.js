@@ -467,6 +467,7 @@ async function loadSiswaAbsen() {
     document.getElementById('loadtabel').classList.add('hidden');
 }
 
+
 function renderSudahAbsenTable(data, tanggal) {
     const tbody = document.getElementById('tableSudahAbsen');
 
@@ -474,14 +475,20 @@ function renderSudahAbsenTable(data, tanggal) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="6" class="p-6 text-center text-gray-500">
-                    <i class="ph ph-users text-4xl block mb-2"></i><p>Belum ada siswa yang absen.</p>
+                    <i class="ph ph-users text-4xl block mb-2"></i>
+                    <p>Belum ada siswa yang absen.</p>
                 </td>
             </tr>`;
         return;
     }
 
-    tbody.innerHTML = data.map((x, y) => {
-        const statusClass = x.status.toLowerCase() === 'hadir' ? 'bg-green-100 text-green-700' : x.status.toLowerCase() === 'alfa' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700';
+    tbody.innerHTML = [...data].reverse().map((x, y) => {
+        const statusClass = x.status.toLowerCase() === 'hadir'
+            ? 'bg-green-100 text-green-700'
+            : x.status.toLowerCase() === 'alfa'
+                ? 'bg-red-100 text-red-700'
+                : 'bg-yellow-100 text-yellow-700';
+
         return `
             <tr class="hover:bg-gray-50 !border-b">
                 <td class="p-2 text-left text-sm font-medium text-gray-700 border-r border-gray-100">
@@ -499,6 +506,7 @@ function renderSudahAbsenTable(data, tanggal) {
         `;
     }).join('');
 }
+
 
 // ===============================================
 // PENGATURAN LOGIC
