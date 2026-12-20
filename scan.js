@@ -150,7 +150,6 @@ async function onScanSuccess(decodedText) {
 
         if (res.success) {
             speakResult(`${res.nama}. Kelas ${res.kelas}. ${res.status}`);
-            loadSiswaBelumAbsen();
             const statusClass = x.status.toLowerCase() === 'hadir' ? 'bg-green-100 text-green-700' : x.status.toLowerCase() === 'alfa' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700';
             html = `<tr class="hover:bg-gray-50 !border-b">
             <td class="p-2 text-left text-sm font-medium text-gray-700 border-r border-gray-100">${res.nama}</td>
@@ -213,6 +212,8 @@ async function onScanSuccess(decodedText) {
         // Hapus elemen loading jika terjadi error
         if (loadingEl) loadingEl.remove();
         divScan.classList.add('opacity-0');
+        loadSiswaAbsen();
+        loadSiswaBelumAbsen();
     }
 
     setTimeout(() => {
