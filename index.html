@@ -341,7 +341,7 @@
                                 <p class="text-sm">Kamera belum diaktifkan</p>
                             </div>
                         </div>
-                        <div id="scanning" class="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/70"></div>
+                        <div id="scanning" class="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/70 opacity-0"></div>
                     </div>
 
                     <!-- STATUS SCAN -->
@@ -399,20 +399,13 @@
                         <table id="scan-result" class="min-w-full divide-y divide-gray-300">
                             <thead class="bg-gray-100">
                                 <tr class="h-10">
-                                    <th class="px-1 py-2 text-left text-sm font-semibold text-gray-800 border-r border-gray-200">NO</th>
                                     <th class="p-2 text-sm font-semibold text-gray-800 border-r border-gray-200">Nama Siswa</th>
-                                    <th class="p-2 text-center text-sm font-semibold text-gray-800">NISN</th>
                                     <th class="p-2 text-center text-sm font-semibold text-gray-800">kelas</th>
-                                    <th class="p-2 text-center text-sm font-semibold text-gray-800">Waktu</th>
                                     <th class="p-2 text-center text-sm font-semibold text-gray-800">Status</th>
                                 </tr>
                             </thead>
                             <tbody id="tableSudahAbsen" class="divide-y divide-gray-200 bg-white"></tbody>
                         </table>
-                        <div id="empty-state" class="py-12 text-center text-gray-400">
-                            <i class="ph ph-users text-4xl block mb-2"></i>
-                            <p>Belum ada data absensi</p>
-                        </div>
                     </div>
                 </div>
 
