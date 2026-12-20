@@ -352,8 +352,8 @@ function showToast(message, type = 'success') {
     if (type === 'warning') { icon = 'ph-warning text-orange-400'; bgColor = 'bg-orange-900'; }
     if (type === 'info') { icon = 'ph-info text-blue-400'; bgColor = 'bg-blue-900'; }
     
-    toast.className = `w-80 fixed bottom-5 right-5 ${bgColor} text-white px-5 py-3 rounded-lg shadow-lg transform transition-all duration-300 z-[9999] flex items-center`;
-    toast.innerHTML = `<i class="mr-3 text-2xl ph-fill ${icon}"></i> <span class="text-sm font-medium">${message}</span>`;
+    toast.className = `min-w-80 w-[25rem] fixed bottom-5 right-5 ${bgColor} text-white px-5 py-3 rounded-lg shadow-lg transform transition-all duration-300 z-[9999] flex items-center`;
+    toast.innerHTML = `<i class="mr-3 text-3xl ph-fill ${icon}"></i> <span class="text-xs font-medium">${message}</span>`;
     
     container.appendChild(toast);
     
@@ -984,6 +984,7 @@ async function loadDaftarKelas() {
         const selectIds = ["filter-kelas","filterManual","kelas"];
         const res = await fetchAPI('getDaftarKelas', {});
         if (!res.success) return;
+        console.log(res.data);
         selectIds.forEach(function(id) {
             const select = document.getElementById(id);
             if (!select) return;
