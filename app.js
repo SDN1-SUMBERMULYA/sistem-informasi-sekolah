@@ -1003,7 +1003,7 @@ async function loadDaftarKelas() {
                 select.value = "";
             });
         } else {
-            console.error('res.data');
+            console.error(res);
         }
     } catch (err) {
         showToast("Gagal mengambil daftar kelas:", "error");
