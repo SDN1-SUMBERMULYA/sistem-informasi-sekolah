@@ -475,7 +475,7 @@ function renderSudahAbsenTable(data, tanggal) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="6" class="p-6 text-center text-gray-500">
-                    <i class="ph ph-users text-4xl block mb-2"></i><p>Belum ada siswa yang absen pada tanggal ${tanggal}.</p>
+                    <i class="ph ph-users text-4xl block mb-2"></i><p>Belum ada siswa yang absen.</p>
                 </td>
             </tr>`;
         return;
@@ -483,11 +483,8 @@ function renderSudahAbsenTable(data, tanggal) {
 
     tbody.innerHTML = data.map((x, y) => `
         <tr class="border-b hover:bg-gray-50">
-            <td class="text-center">${y + 1}</td>
             <td class="px-2 font-medium">${capitalizeWords(escapeHTML(x.nama))}</td>
-            <td class="text-center">${escapeHTML(x.nisn)=== '' ? '-' : escapeHTML(x.nisn)}</td>
             <td class="text-center">${escapeHTML(x.kelas)}</td>
-            <td class="text-center">${x.jam}</td>
             <td class="text-center">
                 <span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs">
                     ${escapeHTML(x.status)}
