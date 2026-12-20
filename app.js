@@ -452,9 +452,10 @@ function closeAlert() {
 
 async function loadSiswaAbsen() {
     try {
-        const tgl = new Date();
+        const tgl = new Date().toISOString().split('T')[0];
         const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: tgl, kelas: '' });
         if (res.success) {
+            console.log(res.total,'tanggal= '+tgl);
             renderSudahAbsenTable(res.data, tgl);
         } else {
             showToast('Gagal mengambil data siswa.', 'error');
@@ -462,8 +463,6 @@ async function loadSiswaAbsen() {
     } catch(err) {
         showToast('Gagal mengambil data siswa.', 'error');
         console.error(err);
-    } finally {
-        console.log(res.total);
     }
     document.getElementById('loadtabel').classList.add('hidden');
 }
@@ -474,16 +473,10 @@ function renderSudahAbsenTable(data, tanggal) {
     if (!data || data.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="6" class="p-4 text-center text-gray-500">
-                    <i class="ph ph-users text-4xl block mb-2"></i>
+                <td colspan="6" class="p-6 text-center text-gray-500">
+                    <i class="ph ph-users text-4xl block mb-2"></i><p>Belum ada siswa yang absen pada tanggal ${tanggal}.</p>
                 </td>
-            </tr>
-            <tr>
-                <td colspan="6" class="text-center text-gray-500">
-                    Belum ada siswa yang absen pada tanggal ${tanggal}.
-                </td>
-            </tr>
-        `;
+            </tr>`;
         return;
     }
 
