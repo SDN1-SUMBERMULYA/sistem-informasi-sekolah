@@ -12,6 +12,7 @@
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQHq9Gw2aUajk2s9yhEQ8P7tlUAFxP7MmT4gIWkRNEJUC17t67Ot3aqVyHaY5J_6Zeeg/exec'; 
 const SCAN_PAGE_URL = 'https://sdn1-sumbermulya.github.io/absen.html';
 
+const capitalizeWords = (text) => String(text || '').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
 // ===============================================
 // FUNGSI FETCH (PENGGANTI google.script.run)
 // ===============================================
@@ -483,7 +484,7 @@ function renderSudahAbsenTable(data, tanggal) {
     tbody.innerHTML = data.map((x, y) => `
         <tr class="border-b hover:bg-gray-50">
             <td class="p-3">${y + 1}</td>
-            <td class="p-3 font-medium">${escapeHTML(x.nama).toLowerCase().replace(/\b\p{L}/gu, huruf => huruf.toUpperCase());}</td>
+            <td class="p-3 font-medium">${capitalizeWords(escapeHTML(x.nama))}</td>
             <td class="p-3">${escapeHTML(x.nisn)=== '' ? '-' : escapeHTML(x.nisn)}</td>
             <td class="p-3">${escapeHTML(x.kelas)}</td>
             <td class="p-3">${escapeHTML(x.jam)}</td>
@@ -644,8 +645,6 @@ function renderTabelSiswa() {
     const mulai = (halamanSaatIni - 1) * siswaPerHalaman;
     const akhir = mulai + siswaPerHalaman;
     const dataHalaman = dataSiswaGlobal.slice(mulai, akhir);
-
-    const capitalizeWords = (text) => String(text || '').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
 
     dataHalaman.forEach((s, index) => {
         const nomor = mulai + index + 1;
@@ -822,8 +821,6 @@ function tampilkanSemuaQR() {
         modal.classList.remove('hidden');
         return;
     }
-
-    const capitalizeWords = (text) => String(text || '').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
 
     container.innerHTML = dataHalaman.map(s => {
         const id = String(s.id || '');
@@ -1128,8 +1125,6 @@ function renderManualTable(data, tanggal) {
 
     btnAlfa.classList.remove('hidden');
     btnAlfa.dataset.tanggal = tanggal;
-
-    const capitalizeWords = (text) => String(text || '').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
 
     data.forEach((s, index) => {
         const tr = document.createElement('tr');
