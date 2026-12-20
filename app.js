@@ -483,8 +483,8 @@ function renderSudahAbsenTable(data, tanggal) {
     tbody.innerHTML = data.map((siswa, index) => `
         <tr class="border-b hover:bg-gray-50">
             <td class="p-3">${index + 1}</td>
-            <td class="p-3 font-medium">${escapeHTML(siswa.nama)}</td>
-            <td class="p-3">${escapeHTML(siswa.nis)}</td>
+            <td class="p-3 font-medium">${escapeHTML(siswa.nama).toLowerCase().replace(/\b\p{L}/gu, huruf => huruf.toUpperCase());}</td>
+            <td class="p-3">${escapeHTML(siswa.nis) === '' ? '-' : escapeHTML(siswa.nis)+'/'+escapeHTML(siswa.id)=== '' ? '-' : escapeHTML(siswa.id)}</td>
             <td class="p-3">${escapeHTML(siswa.kelas)}</td>
             <td class="p-3">${escapeHTML(siswa.jk)}</td>
             <td class="p-3">
