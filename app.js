@@ -983,25 +983,28 @@ async function loadDaftarKelas() {
     try {  
         const selectIds = ["filter-kelas","filterManual","kelas"];
         const res = await fetchAPI('getDaftarKelas', {});
-        if (!res.success) return;
-        console.log(res.data);
-        selectIds.forEach(function(id) {
-            const select = document.getElementById(id);
-            if (!select) return;
-            select.innerHTML = "";
-            const optionSemua = document.createElement("option");
-            optionSemua.value = "";
-            optionSemua.textContent = "Semua Kelas";
-            optionSemua.selected = true;
-            select.appendChild(optionSemua);
-            res.data.forEach(function(kelas) {
-                const option = document.createElement("option");
-                option.value = kelas;
-                option.textContent = "Kelas " + kelas;
-                select.appendChild(option);
+        if (res.success){
+            console.log('ok',res.data);
+            selectIds.forEach(function(id) {
+                const select = document.getElementById(id);
+                if (!select) return;
+                select.innerHTML = "";
+                const optionSemua = document.createElement("option");
+                optionSemua.value = "";
+                optionSemua.textContent = "Semua Kelas";
+                optionSemua.selected = true;
+                select.appendChild(optionSemua);
+                res.data.forEach(function(kelas) {
+                    const option = document.createElement("option");
+                    option.value = kelas;
+                    option.textContent = "Kelas " + kelas;
+                    select.appendChild(option);
+                });
+                select.value = "";
             });
-            select.value = "";
-        });
+        } else {
+            console.error('res.data');
+        }
     } catch (err) {
         showToast("Gagal mengambil daftar kelas:", "error");
         console.error("Gagal mengambil daftar kelas:", err);
