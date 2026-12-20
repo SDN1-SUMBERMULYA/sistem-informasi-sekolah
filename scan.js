@@ -144,9 +144,9 @@ async function onScanSuccess(decodedText) {
     // Buat ID unik untuk elemen loading (berjaga-jaga)
     const loadingId = 'loading-' + Date.now();
     document.getElementById("scanning").innerHTML = `
-        <div id="${loadingId}" class="flex flex-col items-center justify-center py-16 text-gray-400">
-            <i class="ph ph-camera-slash text-6xl mb-3"></i>
-            <p class="text-sm">Processing...</p>
+        <div id="${loadingId}" class="flex flex-col items-center justify-center py-16">
+            <div class="h-8 w-8 animate-spin rounded-full border-4 border-green-900 border-t-transparent mb-2"></div>
+            <p class="text-sm text-green-900">Processing...</p>
         </div>`;
 
     try {
@@ -161,6 +161,7 @@ async function onScanSuccess(decodedText) {
 
         if (res.success) {
             speakResult(`${res.nama}. Kelas ${res.kelas}. ${res.status}`);
+            loadSiswaBelumAbsen();
             html = `
             <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.nama}</td>
             <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.kelas}</td>
@@ -216,7 +217,7 @@ async function onScanSuccess(decodedText) {
         //           </div>
         //         </div>
         // `);
-    }
+    } finally {}
 
     setTimeout(() => {
         scanLock = false;
