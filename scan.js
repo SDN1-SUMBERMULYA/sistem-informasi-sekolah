@@ -151,17 +151,18 @@ async function onScanSuccess(decodedText) {
         if (res.success) {
             speakResult(`${res.nama}. Kelas ${res.kelas}. ${res.status}`);
             loadSiswaBelumAbsen();
-            const status = res.status==='Hadir' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700';
-            html = `<tr>
-            <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.nama}</td>
-            <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.kelas}</td>
-            <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">
-                <span class="px-2 py-1 rounded-full ${status} text-xs">
+            const statusClass = x.status.toLowerCase() === 'hadir' ? 'bg-green-100 text-green-700' : x.status.toLowerCase() === 'alfa' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700';
+            html = `<tr class="hover:bg-gray-50 !border-b">
+            <td class="p-2 text-left text-sm font-medium text-gray-700 border-r border-gray-100">${res.nama}</td>
+            <td class="p-2 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.kelas}</td>
+            <td class="p-2 text-center text-sm font-medium text-gray-700 border-r border-gray-100">
+                <span class="p-2 rounded-full ${statusClass} text-xs">
                     ${res.status}
                 </span>
             </td></tr>`;
         } else if (res.duplicate) {
             speakResult(`${res.message.nama} sudah melakukan absensi.`);
+            showToast(`${res.message.nama} sudah melakukan absensi.`, 'warning');
             // html = `
             //     <div class="bg-yellow-100 border border-yellow-200 rounded-xl  m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
             //       <div class="flex items-center gap-2">
@@ -176,6 +177,7 @@ async function onScanSuccess(decodedText) {
             //     </div>`;
         } else {
             speakResult('QR tidak valid. Silakan coba kembali.');
+            showToast('QR tidak valid. Silakan coba kembali.', 'error');
             // html = `
             //     <div class="bg-red-200 border border-red-300 rounded-xl  m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
             //       <div class="flex items-center gap-2">
