@@ -481,17 +481,24 @@ function renderSudahAbsenTable(data, tanggal) {
         return;
     }
 
-    tbody.innerHTML = data.map((x, y) => `
-        <tr class="border-b hover:bg-gray-50">
-            <td class="px-2 font-medium">${capitalizeWords(escapeHTML(x.nama))}</td>
-            <td class="text-center">${escapeHTML(x.kelas)}</td>
-            <td class="text-center">
-                <span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs">
-                    ${escapeHTML(x.status)}
-                </span>
-            </td>
-        </tr>
-    `).join('');
+    tbody.innerHTML = data.map((x, y) => {
+        const statusClass = x.status.toLowerCase() === 'hadir' ? 'bg-green-100 text-green-700' : x.status.toLowerCase() === 'alfa' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700';
+        return `
+            <tr class="hover:bg-gray-50 !border-b">
+                <td class="p-2 text-left text-sm font-medium text-gray-700 border-r border-gray-100">
+                    ${capitalizeWords(escapeHTML(x.nama))}
+                </td>
+                <td class="p-2 text-center text-sm font-medium text-gray-700 border-r border-gray-100">
+                    ${escapeHTML(x.kelas)}
+                </td>
+                <td class="p-2 text-center text-sm font-medium text-gray-700 border-r border-gray-100">
+                    <span class="px-2 py-1 rounded-full text-xs ${statusClass}">
+                        ${escapeHTML(x.status)}
+                    </span>
+                </td>
+            </tr>
+        `;
+    }).join('');
 }
 
 // ===============================================
