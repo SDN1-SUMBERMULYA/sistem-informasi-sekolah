@@ -4,7 +4,7 @@
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Absensi Sekolah QR Code</title>
+    <title>Absensi Sekolah QR Code</title>
     
     <!-- External Libraries -->
     <script src="https://unpkg.com/html5-qrcode"></script>
@@ -351,18 +351,12 @@
 
                     <!-- TOMBOL SCAN grid grid-cols-2 gap-2 -->
                     <div class="mt-4">
-                        <button onclick="startScanner()"
-                            id="btnStartScan"
-                            class="flex items-center w-full fade-in justify-center gap-2 px-3 py-1.5 bg-green-800 hover:bg-green-900 text-white rounded-lg text-sm font-medium transition">
-                            <i class="ph ph-camera text-2x1"></i>
-                            Mulai Scan
+                        <button onclick="startScanner()" id="btnStartScan" class="flex items-center w-full fade-in justify-center gap-2 px-3 py-1.5 bg-green-800 hover:bg-green-900 text-white rounded-lg text-sm font-medium transition">
+                            <i class="ph ph-camera text-2x1"></i> Mulai Scan
                         </button>
 
-                        <button onclick="stopScanner()"
-                            id="btnStopScan"
-                            class="flex items-center w-full fade-in justify-center gap-2 px-3 py-1.5 bg-red-800 hover:bg-red-900 text-white rounded-lg text-sm font-medium transition hidden">
-                            <i class="ph ph-camera-slash text-2x1"></i>
-                            Stop Scan
+                        <button onclick="stopScanner()" id="btnStopScan" class="flex items-center w-full fade-in justify-center gap-2 px-3 py-1.5 bg-red-800 hover:bg-red-900 text-white rounded-lg text-sm font-medium transition hidden">
+                            <i class="ph ph-camera-slash text-2x1"></i> Stop Scan
                         </button>
                     </div>
 
@@ -385,8 +379,7 @@
                         <p class="text-xs text-gray-500 mt-1">Siswa sudah absensi <b id="total-scanned">0</b></p>
                     </div>
 
-                    <button onclick="loadTodayAttendance()"
-                        class="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-green-800 bg-green-50 hover:bg-green-100 rounded-lg">
+                    <button onclick="loadSiswaAbsen()" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-green-800 bg-green-50 hover:bg-green-100 rounded-lg">
                         <i class="ph ph-arrows-clockwise"></i>
                         Refresh
                     </button>
