@@ -127,34 +127,23 @@ async function onScanSuccess(decodedText) {
     if (scanLock) return;
     scanLock = true;
     playBeep();
-    const resultBox = document.querySelector('#scan-result');
-    resultBox.innerHTML = `
-        <thead class="bg-gray-100">
-            <tr class="h-10">
-                <th class="px-4 py-2 text-left text-sm font-semibold text-gray-800 border-r border-gray-200">Nama Siswa & NIS</th>
-                <th class="px-4 py-2 text-center text-sm font-semibold text-gray-800 border-r border-gray-200">Kelas</th>
-                <th class="px-4 py-2 text-center text-sm font-semibold text-gray-800">Status</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-200 bg-white"></tbody>
-    `;
-    
-    const tbody = resultBox.querySelector('tbody');
+    const tbody = document.getElementById('tableSudahAbsen');
 
     // Buat ID unik untuk elemen loading (berjaga-jaga)
     const loadingId = 'loading-' + Date.now();
-    document.getElementById("scanning").innerHTML = `
+    const divScan = document.getElementById("scanning");
+    divScan.classList.remove('opacity-0');
+    divScan.innerHTML = `
         <div id="${loadingId}" class="flex flex-col items-center justify-center py-16">
             <div class="h-8 w-8 animate-spin rounded-full border-4 border-green-900 border-t-transparent mb-2"></div>
             <p class="text-sm text-green-900">Processing...</p>
         </div>`;
+    const loadingEl = document.getElementById(loadingId);
 
     try {
         const res = await fetchAPI('recordAbsensi', {token: TOKEN, qrValue: decodedText});
-        document.getElementById('empty-state').classList.add('hidden');
 
         // Hapus elemen loading setelah server merespons
-        const loadingEl = document.getElementById(loadingId);
         if (loadingEl) loadingEl.remove();
 
         let html = "";
@@ -162,11 +151,15 @@ async function onScanSuccess(decodedText) {
         if (res.success) {
             speakResult(`${res.nama}. Kelas ${res.kelas}. ${res.status}`);
             loadSiswaBelumAbsen();
-            html = `
+            const status = res.status==='Hadir' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700';
+            html = `<tr>
             <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.nama}</td>
             <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.kelas}</td>
-            <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${res.status}</td>
-        `;
+            <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">
+                <span class="px-2 py-1 rounded-full ${status} text-xs">
+                    ${res.status}
+                </span>
+            </td></tr>`;
         } else if (res.duplicate) {
             speakResult(`${res.message.nama} sudah melakukan absensi.`);
             // html = `
@@ -197,12 +190,9 @@ async function onScanSuccess(decodedText) {
             //     </div>`;
         }
 
-        resultBox.insertAdjacentHTML("afterbegin", html);
+        tbody.insertAdjacentHTML("afterbegin", html);
 
     } catch (err) {
-        // Hapus elemen loading jika terjadi error
-        const loadingEl = document.getElementById(loadingId);
-        if (loadingEl) loadingEl.remove();
 
         // resultBox.insertAdjacentHTML("afterbegin", `
         //     <div class="bg-red-200 border border-red-300 rounded-xl  m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
@@ -217,7 +207,11 @@ async function onScanSuccess(decodedText) {
         //           </div>
         //         </div>
         // `);
-    } finally {}
+    } finally {
+        // Hapus elemen loading jika terjadi error
+        if (loadingEl) loadingEl.remove();
+        divScan.classList.add('opacity-0');
+    }
 
     setTimeout(() => {
         scanLock = false;
