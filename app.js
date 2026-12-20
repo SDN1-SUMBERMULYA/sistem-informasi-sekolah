@@ -456,7 +456,6 @@ async function loadSiswaAbsen() {
         const tgl = new Date().toISOString().split('T')[0];
         const res = await fetchAPI('getSiswaAbsen', { token: TOKEN, tanggal: tgl, kelas: '' });
         if (res.success) {
-            console.log(res.total,'tanggal= '+tgl);
             renderSudahAbsenTable(res.data, tgl);
         } else {
             showToast('Gagal mengambil data siswa.', 'error');
@@ -983,28 +982,24 @@ async function loadDaftarKelas() {
     try {  
         const selectIds = ["filter-kelas","filterManual","kelas"];
         const res = await fetchAPI('getDaftarKelas', {});
-        if (res.success){
-            console.log('ok',res.data);
-            selectIds.forEach(function(id) {
-                const select = document.getElementById(id);
-                if (!select) return;
-                select.innerHTML = "";
-                const optionSemua = document.createElement("option");
-                optionSemua.value = "";
-                optionSemua.textContent = "Semua Kelas";
-                optionSemua.selected = true;
-                select.appendChild(optionSemua);
-                res.data.forEach(function(kelas) {
-                    const option = document.createElement("option");
-                    option.value = kelas;
-                    option.textContent = "Kelas " + kelas;
-                    select.appendChild(option);
-                });
-                select.value = "";
+        if (!res.success) return;
+        selectIds.forEach(function(id) {
+            const select = document.getElementById(id);
+            if (!select) return;
+            select.innerHTML = "";
+            const optionSemua = document.createElement("option");
+            optionSemua.value = "";
+            optionSemua.textContent = "Semua Kelas";
+            optionSemua.selected = true;
+            select.appendChild(optionSemua);
+            res.data.forEach(function(kelas) {
+                const option = document.createElement("option");
+                option.value = kelas;
+                option.textContent = "Kelas " + kelas;
+                select.appendChild(option);
             });
-        } else {
-            console.error(res);
-        }
+            select.value = "";
+        });
     } catch (err) {
         showToast("Gagal mengambil daftar kelas:", "error");
         console.error("Gagal mengambil daftar kelas:", err);
@@ -1149,7 +1144,7 @@ function renderManualTable(data, tanggal) {
             </td>
             <td class="px-4 py-3 text-center text-sm font-medium text-gray-700 border-r border-gray-100">${s.kelas}</td>
             <td class="px-4 py-3 border-r border-gray-100 w-40">
-                <select id="status-${s.id}" class="block w-full border-gray-300 rounded-md text-sm focus:ring-green-900 focus:border-green-900 py-1.5">
+                <select id="status-${s.id}" class="block border border-green-700 border-y-2 focus:border-green-900 focus:ring-green-900 py-1.5 rounded-md text-sm w-full">
                     <option value="Alfa">Alfa</option>
                     <option value="Sakit">Sakit</option>
                     <option value="Izin">Izin</option>
