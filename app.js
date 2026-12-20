@@ -480,16 +480,16 @@ function renderSudahAbsenTable(data, tanggal) {
         return;
     }
 
-    tbody.innerHTML = data.map((siswa, index) => `
+    tbody.innerHTML = data.map((x, y) => `
         <tr class="border-b hover:bg-gray-50">
-            <td class="p-3">${index + 1}</td>
-            <td class="p-3 font-medium">${escapeHTML(siswa.nama).toLowerCase().replace(/\b\p{L}/gu, huruf => huruf.toUpperCase());}</td>
-            <td class="p-3">${escapeHTML(siswa.nis) === '' ? '-' : escapeHTML(siswa.nis)+'/'+escapeHTML(siswa.id)=== '' ? '-' : escapeHTML(siswa.id)}</td>
-            <td class="p-3">${escapeHTML(siswa.kelas)}</td>
-            <td class="p-3">${escapeHTML(siswa.jk)}</td>
+            <td class="p-3">${y + 1}</td>
+            <td class="p-3 font-medium">${escapeHTML(x.nama).toLowerCase().replace(/\b\p{L}/gu, huruf => huruf.toUpperCase());}</td>
+            <td class="p-3">${escapeHTML(x.nisn)=== '' ? '-' : escapeHTML(x.nisn)}</td>
+            <td class="p-3">${escapeHTML(x.kelas)}</td>
+            <td class="p-3">${escapeHTML(x.jam)}</td>
             <td class="p-3">
                 <span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs">
-                    Sudah Absen
+                    ${escapeHTML(x.status)}
                 </span>
             </td>
         </tr>
