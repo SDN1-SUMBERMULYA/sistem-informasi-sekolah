@@ -156,8 +156,10 @@ function showApp(nama, role) {
      
     // Tampilkan Tab Terakhir
     const savedTab = sessionStorage.getItem('activeTab');
+    console.log('Saved Tab:', savedTab);
     if (savedTab) {
         const activeTabBtn = document.querySelector(`[aria-controls="${savedTab.trim()}"]`);
+        console.log('Tab Button:', activeTabBtn);
         if(activeTabBtn) activeTabBtn.click();
     }
     
