@@ -59,7 +59,9 @@ async function fetchAPI(action, data = {}) {
 // INIT / BOOTSTRAP APP (DOM Content Loaded)
 // ===============================================
 document.addEventListener("DOMContentLoaded", async () => {
-    // 1. Cek Token Login
+    // Setup Navigasi Tab
+    initTabs();
+    // Cek Token Login
     const savedToken = sessionStorage.getItem('loginToken');
     if (savedToken) {
         try {
@@ -79,20 +81,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         showLoginScreen();
     }
 
-    // 2. Listener Password Enter
+    // Listener Password Enter
     document.getElementById('passuser').addEventListener('keyup', (e) => {
         if (e.key === 'Enter') handleLogin();
     });
 
-    // 3. Setup Tanggal Default
+    // Setup Tanggal Default
     const today = new Date();
     document.getElementById('manual-tanggal').valueAsDate = today;
     document.getElementById('tanggal').valueAsDate = today;
 
-    // 4. Setup Navigasi Tab
-    initTabs();
-
-    // 5. Setup Listener Data Siswa
+    // Setup Listener Data Siswa
     document.addEventListener('change', function(e) {
         if (e.target && e.target.id === 'tampilPerHalaman') {
             siswaPerHalaman = parseInt(e.target.value, 10);
@@ -124,7 +123,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         tabelSiswa(hasil);
     });
 
-    // 6. Setup PDF Download Listener
+    // Setup PDF Download Listener
     document.getElementById("downloadPDF").addEventListener("click", downloadKartuPDF);
 });
 
@@ -156,10 +155,8 @@ function showApp(nama, role) {
      
     // Tampilkan Tab Terakhir
     const savedTab = sessionStorage.getItem('activeTab');
-    console.log('Saved Tab:', savedTab);
     if (savedTab) {
         const activeTabBtn = document.querySelector(`[aria-controls="${savedTab.trim()}"]`);
-        console.log('Tab Button:', activeTabBtn);
         if(activeTabBtn) activeTabBtn.click();
     }
     
