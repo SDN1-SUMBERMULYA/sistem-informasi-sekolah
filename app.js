@@ -255,10 +255,16 @@ async function executeLogout() {
     // Background logout
     fetchAPI('logout', { token: TOKEN }).catch(console.error);
     
+    // hapus Tab Terakhir
+    const tab = sessionStorage.getItem('activeTab');
+    if (tab) {
+        document.getElementById(tab).classList.add('hidden');
+        document.getElementById('panel-dashboard').classList.remove('hidden');
+    }
+
     sessionStorage.removeItem('loginToken');
     sessionStorage.removeItem('activeTab');
     TOKEN = null;
-    
     if (html5QrCode) {
         html5QrCode.stop().catch(() => {});
     }
