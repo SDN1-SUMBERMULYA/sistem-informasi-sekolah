@@ -40,7 +40,7 @@ function formatDateKey(year, month, day) {
 // RENDER KALENDER
 // ====================================
 
-function loadHolidayData() {
+async function loadHolidayData() {
 
     const grid = document.getElementById("calendar-grid");
 
