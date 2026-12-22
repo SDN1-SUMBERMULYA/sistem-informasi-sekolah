@@ -79,6 +79,7 @@ async function loadHolidayData() {
 function renderAnnualCalendar() {
 
     document.getElementById("calendar-year").textContent = calendarYear;
+    document.getElementById("calendar-footer").textContent = 'Menampilkan Kalender Tahun: ' + calendarYear;
 
     const grid = document.getElementById("calendar-grid");
 
@@ -135,11 +136,11 @@ function renderAnnualCalendar() {
             let style = "text-gray-700 hover:bg-green-50";
 
             if (holiday) {
-                style = "bg-red-100 text-red-700 font-bold hover:bg-red-200";
+                style = "bg-red-100 text-red-700 hover:bg-red-200";
             } else if (isSunday) {
-                style = "text-red-600 font-bold hover:bg-red-50";
+                style = "text-red-600 hover:bg-red-50";
             } else if (isToday) {
-                style = "bg-green-700 text-white font-bold";
+                style = "bg-green-700 text-white";
             }
 
             daysHTML += `
