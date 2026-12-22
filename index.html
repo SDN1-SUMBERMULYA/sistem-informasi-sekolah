@@ -118,6 +118,9 @@
                     <button role="tab" aria-selected="false" aria-controls="panel-users" id="tab-users" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors text-green-100 hover:bg-green-800 border-l-4 border-transparent">
                         <i class="ph ph-users-three text-xl mr-3"></i>Data Siswa
                     </button>
+                    <button role="tab" aria-selected="false" aria-controls="panel-kalender" id="tab-kalender" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors text-green-100 hover:bg-green-800 border-l-4 border-transparent">
+                        <i class="ph ph-calendar-dots text-xl mr-3"></i>Kalender
+                    </button>
                     <button role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors text-green-100 hover:bg-green-800 border-l-4 border-transparent">
                         <i class="ph ph-gear text-xl mr-3"></i>Pengaturan
                     </button>
@@ -507,7 +510,45 @@
                         <div id="hasilAbsensi" class="mt-4 mx-4 pb-6"></div>
                     </div>
                 </div>
-                <!-- PANEL 6: PENGATURAN -->
+                <!-- PANEL 6: kalender -->
+                <div id="panel-kalender" role="tabpanel" class="tab-panel hidden fade-in">
+                    <!-- KOLOM KANAN: HASIL ABSENSI -->
+                    <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden">
+
+                        <!-- HEADER -->
+                        <div class="px-4 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-semibold text-gray-900">
+                                    <i class="ph ph-clipboard-text text-green-700 mr-1"></i>
+                                    Hasil Absensi Siswa
+                                </h3>
+                                <p class="text-xs text-gray-500 mt-1">Siswa sudah absensi <b id="total-scanned">0</b></p>
+                            </div>
+
+                            <button onclick="loadSiswaAbsen()" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-green-800 bg-green-50 hover:bg-green-100 rounded-lg">
+                                <i class="ph ph-arrows-clockwise"></i>
+                                Refresh
+                            </button>
+                        </div>
+
+                        <!-- HASIL -->
+                        
+                        <div class="overflow-x-auto bg-white rounded-xl border border-gray-100">
+                            <div class="space-y-3">
+                                <div id="calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                            </div>
+                        </div>
+
+
+                        <!-- FOOTER -->
+                        <div class="px-4 py-3 border-t border-gray-100 flex justify-between items-center">
+                            <span class="text-xs text-gray-400" id="attendance-info">
+                                Menampilkan data absensi hari ini
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <!-- PANEL 7: PENGATURAN -->
                 <div id="panel-settings" role="tabpanel" class="tab-panel hidden fade-in">
                     <div class="mb-6">
                         <h1 class="text-xl font-semibold text-gray-900">Pengaturan Sistem</h1>
