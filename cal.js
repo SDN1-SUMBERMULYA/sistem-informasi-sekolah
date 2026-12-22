@@ -16,9 +16,7 @@ const dayNames = [
 ];
 
 // Data hari libur disimpan berdasarkan tanggal
-let holidayData = JSON.parse(
-    localStorage.getItem("school_holidays") || "{}"
-);
+let holidayData = {};
 
 let editingHolidayDate = null;
 
@@ -41,6 +39,42 @@ function formatDateKey(year, month, day) {
 // ====================================
 // RENDER KALENDER
 // ====================================
+
+function loadHolidayData() {
+
+    const grid = document.getElementById("calendar-grid");
+
+    grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500">
+                        <i class="ph ph-caret-right animate-spin mr-2"></i>
+                        Memuat data hari libur...
+                    </div>`;
+    try {
+        const res = await fetchAPI('getHolidayData', {});
+        if (!res || !res.success) {
+            console.error("Gagal mengambil hari libur:", res ? res.message : "Respons kosong");
+            holidayData = {};
+            renderAnnualCalendar();
+            showToast("Gagal mengambil hari libur.", "error");
+            return;
+        }
+
+        // Masukkan data dari Google Sheets
+        holidayData = res.data || {};
+
+        // Render kalender
+        renderAnnualCalendar();
+
+        } catch(err) {
+
+            console.error("Error:", err);
+
+            holidayData = {};
+            renderAnnualCalendar();
+
+            showToast("Gagal mengambil data hari libur dari server.", "error");
+
+        }
+}
 
 function renderAnnualCalendar() {
 
@@ -123,10 +157,7 @@ function renderAnnualCalendar() {
         // KARTU BULAN
         const monthCard = document.createElement("div");
 
-        monthCard.className = `
-            border border-gray-200 rounded-xl overflow-hidden
-            hover:border-green-300 hover:shadow-sm transition
-        `;
+        monthCard.className = `border border-gray-200 rounded-xl overflow-hidden hover:border-green-300 hover:shadow-sm transition`;
 
         monthCard.innerHTML = `
 
@@ -141,7 +172,7 @@ function renderAnnualCalendar() {
 
                 </h4>
 
-                <span class="text-[10px] text-gray-400 font-medium">
+                <span class="text-xs text-gray-800 font-semibold">
                     ${calendarYear}
                 </span>
 
@@ -386,4 +417,5 @@ function deleteHoliday() {
 // JALANKAN KALENDER
 // ====================================
 
-renderAnnualCalendar();
+loadHolidayData();
+
