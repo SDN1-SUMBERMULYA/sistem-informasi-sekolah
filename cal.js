@@ -116,10 +116,14 @@ function renderAnnualCalendar() {
 
         }
 
+        
         // TANGGAL
         for (let day = 1; day <= totalDays; day++) {
 
             const dateKey = formatDateKey(calendarYear, month, day);
+
+            const dateObj = new Date(calendarYear, month, day);
+            const isSunday = dateObj.getDay() === 0;
 
             const isToday =
                 today.getFullYear() === calendarYear &&
@@ -132,6 +136,8 @@ function renderAnnualCalendar() {
 
             if (holiday) {
                 style = "bg-red-100 text-red-700 font-bold hover:bg-red-200";
+            } else if (isSunday) {
+                style = "text-red-600 font-bold hover:bg-red-50";
             } else if (isToday) {
                 style = "bg-green-700 text-white font-bold";
             }
@@ -151,8 +157,8 @@ function renderAnnualCalendar() {
 
                 </div>
             `;
-
         }
+
 
         // KARTU BULAN
         const monthCard = document.createElement("div");
