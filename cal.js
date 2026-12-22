@@ -246,7 +246,7 @@ function renderAnnualCalendar() {
             <div class="px-3 py-2.5 flex items-center justify-between ${isCurrentMonth ? 'bg-green-800' : 'bg-gray-50'} border-b border-gray-100">
                 <h4 class="text-sm font-semibold ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">${monthNames[month]}</h4>
 
-                <span class="text-xs font-semibold ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">${monthNames[month]}">
+                <span class="text-xs font-semibold ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">
                     ${calendarYear}
                 </span>
 
