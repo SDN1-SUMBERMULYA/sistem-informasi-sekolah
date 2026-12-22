@@ -218,7 +218,7 @@ function renderAnnualCalendar() {
         if (monthlyHolidays.length > 0) {
 
             holidayListHTML = `
-                <div class="px-3 pb-3">
+                <div class="px-3 pb-1">
                     <div class="border-t border-gray-100 pt-2">
                         <div class="space-y-1.5">
                             ${monthlyHolidays.map(item => `
@@ -241,29 +241,18 @@ function renderAnnualCalendar() {
         // KARTU BULAN
         const monthCard = document.createElement("div");
 
-        monthCard.className = `border border-gray-200 rounded-xl overflow-hidden hover:border-green-300 hover:shadow-sm transition`;
-
-        
+        monthCard.className = `border rounded-xl overflow-hidden ${isCurrentMonth ? 'hover:border-green-300 border-green-800' : 'hover:border-green-300 border-gray-200'}">${monthNames[month]} hover:shadow-sm transition`;
         monthCard.innerHTML = `
+            <div class="px-3 py-2.5 flex items-center justify-between ${isCurrentMonth ? 'bg-green-800' : 'bg-gray-50'} border-b border-gray-100">
+                <h4 class="text-sm font-semibold ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">${monthNames[month]}</h4>
 
-            <div class="px-3 py-2.5 flex items-center justify-between
-                ${isCurrentMonth ? 'bg-green-50' : 'bg-gray-50'}
-                border-b border-gray-100">
-
-                <h4 class="text-sm font-semibold
-                    ${isCurrentMonth ? 'text-green-800' : 'text-gray-800'}">
-
-                    ${monthNames[month]}
-
-                </h4>
-
-                <span class="text-xs text-gray-800 font-semibold">
+                <span class="text-xs font-semibold ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">${monthNames[month]}">
                     ${calendarYear}
                 </span>
 
             </div>
 
-            <div class="p-3">
+            <div class="p-3 pb-1">
 
                 <div class="grid grid-cols-7 gap-y-1">
 
