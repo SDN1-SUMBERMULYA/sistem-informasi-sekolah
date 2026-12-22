@@ -1,0 +1,389 @@
+// ====================================
+// KONFIGURASI KALENDER
+// ====================================
+
+let calendarYear = new Date().getFullYear();
+
+const monthNames = [
+    "Januari", "Februari", "Maret",
+    "April", "Mei", "Juni",
+    "Juli", "Agustus", "September",
+    "Oktober", "November", "Desember"
+];
+
+const dayNames = [
+    "Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"
+];
+
+// Data hari libur disimpan berdasarkan tanggal
+let holidayData = JSON.parse(
+    localStorage.getItem("school_holidays") || "{}"
+);
+
+let editingHolidayDate = null;
+
+
+// ====================================
+// FORMAT TANGGAL
+// ====================================
+
+function formatDateKey(year, month, day) {
+
+    return [
+        year,
+        String(month + 1).padStart(2, "0"),
+        String(day).padStart(2, "0")
+    ].join("-");
+
+}
+
+
+// ====================================
+// RENDER KALENDER
+// ====================================
+
+function renderAnnualCalendar() {
+
+    document.getElementById("calendar-year").textContent = calendarYear;
+
+    const grid = document.getElementById("calendar-grid");
+
+    grid.innerHTML = "";
+
+    const today = new Date();
+
+    for (let month = 0; month < 12; month++) {
+
+        const firstDay = new Date(calendarYear, month, 1).getDay();
+
+        const totalDays = new Date(calendarYear, month + 1, 0).getDate();
+
+        const isCurrentMonth =
+            today.getFullYear() === calendarYear &&
+            today.getMonth() === month;
+
+        let daysHTML = "";
+
+        // HEADER HARI
+        dayNames.forEach(day => {
+
+            daysHTML += `
+                <div class="text-center text-[10px] font-semibold text-gray-400 py-1">
+                    ${day}
+                </div>
+            `;
+
+        });
+
+        // SPASI SEBELUM TANGGAL 1
+        for (let i = 0; i < firstDay; i++) {
+
+            daysHTML += `<div></div>`;
+
+        }
+
+        // TANGGAL
+        for (let day = 1; day <= totalDays; day++) {
+
+            const dateKey = formatDateKey(calendarYear, month, day);
+
+            const isToday =
+                today.getFullYear() === calendarYear &&
+                today.getMonth() === month &&
+                today.getDate() === day;
+
+            const holiday = holidayData[dateKey];
+
+            let style = "text-gray-700 hover:bg-green-50";
+
+            if (holiday) {
+                style = "bg-red-100 text-red-700 font-bold hover:bg-red-200";
+            } else if (isToday) {
+                style = "bg-green-700 text-white font-bold";
+            }
+
+            daysHTML += `
+                <div class="flex items-center justify-center group relative">
+
+                    <button
+                        type="button"
+                        onclick="openHolidayModal('${dateKey}')"
+                        title="${holiday ? holiday.name : 'Klik untuk mengatur hari libur'}"
+                        class="w-7 h-7 flex items-center justify-center rounded-full text-xs transition ${style}">
+
+                        ${day}
+
+                    </button>
+
+                </div>
+            `;
+
+        }
+
+        // KARTU BULAN
+        const monthCard = document.createElement("div");
+
+        monthCard.className = `
+            border border-gray-200 rounded-xl overflow-hidden
+            hover:border-green-300 hover:shadow-sm transition
+        `;
+
+        monthCard.innerHTML = `
+
+            <div class="px-3 py-2.5 flex items-center justify-between
+                ${isCurrentMonth ? 'bg-green-50' : 'bg-gray-50'}
+                border-b border-gray-100">
+
+                <h4 class="text-sm font-semibold
+                    ${isCurrentMonth ? 'text-green-800' : 'text-gray-800'}">
+
+                    ${monthNames[month]}
+
+                </h4>
+
+                <span class="text-[10px] text-gray-400 font-medium">
+                    ${calendarYear}
+                </span>
+
+            </div>
+
+            <div class="p-3">
+
+                <div class="grid grid-cols-7 gap-y-1">
+
+                    ${daysHTML}
+
+                </div>
+
+            </div>
+        `;
+
+        grid.appendChild(monthCard);
+
+    }
+
+}
+
+
+// ====================================
+// NAVIGASI TAHUN
+// ====================================
+
+function changeCalendarYear(value) {
+
+    calendarYear += value;
+
+    renderAnnualCalendar();
+
+}
+
+
+function resetCalendarYear() {
+
+    calendarYear = new Date().getFullYear();
+
+    renderAnnualCalendar();
+
+}
+
+
+// ====================================
+// BUKA MODAL
+// ====================================
+
+function openHolidayModal(dateKey) {
+
+    editingHolidayDate = dateKey;
+
+    const holiday = holidayData[dateKey];
+
+    document.getElementById("holiday-start").value = dateKey;
+
+    document.getElementById("holiday-end").value =
+        holiday ? holiday.endDate : dateKey;
+
+    document.getElementById("holiday-name").value =
+        holiday ? holiday.name : "";
+
+    document.getElementById("holiday-error").classList.add("hidden");
+
+    document.getElementById("btn-delete-holiday")
+        .classList.toggle("hidden", !holiday);
+
+    const modal = document.getElementById("holiday-modal");
+
+    modal.classList.remove("hidden");
+
+    modal.classList.add("flex");
+
+}
+
+
+// ====================================
+// TUTUP MODAL
+// ====================================
+
+function closeHolidayModal() {
+
+    const modal = document.getElementById("holiday-modal");
+
+    modal.classList.add("hidden");
+
+    modal.classList.remove("flex");
+
+    editingHolidayDate = null;
+
+}
+
+
+// ====================================
+// SIMPAN HARI LIBUR
+// ====================================
+
+function saveHoliday() {
+
+    const name = document.getElementById("holiday-name").value.trim();
+
+    const startDate = document.getElementById("holiday-start").value;
+
+    const endDate = document.getElementById("holiday-end").value;
+
+    const error = document.getElementById("holiday-error");
+
+    function showError(message) {
+
+        error.textContent = message;
+
+        error.classList.remove("hidden");
+
+    }
+
+    if (!name) {
+
+        showError("Nama hari libur harus diisi.");
+
+        return;
+
+    }
+
+    if (!startDate || !endDate) {
+
+        showError("Tanggal mulai dan selesai harus diisi.");
+
+        return;
+
+    }
+
+    if (startDate > endDate) {
+
+        showError("Tanggal selesai tidak boleh sebelum tanggal mulai.");
+
+        return;
+
+    }
+
+    // Hapus data lama pada rentang yang sedang diedit
+    if (editingHolidayDate) {
+
+        Object.keys(holidayData).forEach(date => {
+
+            const item = holidayData[date];
+
+            if (
+                item.startDate === editingHolidayDate ||
+                (
+                    date >= editingHolidayDate &&
+                    date <= (item.endDate || date)
+                )
+            ) {
+
+                delete holidayData[date];
+
+            }
+
+        });
+
+    }
+
+    // Simpan semua tanggal dalam rentang
+    const start = new Date(startDate + "T00:00:00");
+
+    const end = new Date(endDate + "T00:00:00");
+
+    const current = new Date(start);
+
+    while (current <= end) {
+
+        const key = [
+            current.getFullYear(),
+            String(current.getMonth() + 1).padStart(2, "0"),
+            String(current.getDate()).padStart(2, "0")
+        ].join("-");
+
+        holidayData[key] = {
+            name: name,
+            startDate: startDate,
+            endDate: endDate
+        };
+
+        current.setDate(current.getDate() + 1);
+
+    }
+
+    // Simpan ke browser
+    localStorage.setItem(
+        "school_holidays",
+        JSON.stringify(holidayData)
+    );
+
+    closeHolidayModal();
+
+    renderAnnualCalendar();
+
+}
+
+
+// ====================================
+// HAPUS HARI LIBUR
+// ====================================
+
+function deleteHoliday() {
+
+    if (!editingHolidayDate) return;
+
+    const holiday = holidayData[editingHolidayDate];
+
+    if (!holiday) return;
+
+    Object.keys(holidayData).forEach(date => {
+
+        const item = holidayData[date];
+
+        if (
+            item.startDate === holiday.startDate &&
+            item.endDate === holiday.endDate
+        ) {
+
+            delete holidayData[date];
+
+        }
+
+    });
+
+    localStorage.setItem(
+        "school_holidays",
+        JSON.stringify(holidayData)
+    );
+
+    closeHolidayModal();
+
+    renderAnnualCalendar();
+
+}
+
+
+// ====================================
+// JALANKAN KALENDER
+// ====================================
+
+renderAnnualCalendar();
