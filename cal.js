@@ -160,12 +160,90 @@ function renderAnnualCalendar() {
             `;
         }
 
+        // ====================================
+        // DAFTAR HARI LIBUR BULAN INI
+        // ====================================
+
+        const monthlyHolidays = [];
+
+        const holidayDates = Object.keys(holidayData)
+            .filter(date => {
+                return date.startsWith(
+                    `${calendarYear}-${String(month + 1).padStart(2, "0")}`
+                );
+            })
+            .sort();
+
+        const processedHolidays = new Set();
+
+        holidayDates.forEach(date => {
+
+            const holiday = holidayData[date];
+
+            if (!holiday) return;
+
+            // Hindari menampilkan libur yang sama berulang kali
+            const holidayKey = `${holiday.startDate}_${holiday.endDate}_${holiday.name}`;
+
+            if (processedHolidays.has(holidayKey)) return;
+
+            processedHolidays.add(holidayKey);
+
+            const startDate = new Date(holiday.startDate + "T00:00:00");
+            const endDate = new Date(holiday.endDate + "T00:00:00");
+
+            const formatDay = date =>
+                date.toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long"
+                });
+
+            let dateLabel;
+
+            if (holiday.startDate === holiday.endDate) {
+                dateLabel = formatDay(startDate);
+            } else {
+                dateLabel = `${formatDay(startDate)} - ${formatDay(endDate)}`;
+            }
+
+            monthlyHolidays.push({
+                date: dateLabel,
+                name: holiday.name
+            });
+
+        });
+
+        let holidayListHTML = "";
+
+        if (monthlyHolidays.length > 0) {
+
+            holidayListHTML = `
+                <div class="px-3 pb-3">
+                    <div class="border-t border-gray-100 pt-2">
+                        <div class="space-y-1.5">
+                            ${monthlyHolidays.map(item => `
+                                <div class="flex items-start gap-2 text-[11px]">
+                                    <span class="text-red-600 font-semibold whitespace-nowrap">
+                                        ${item.date}
+                                    </span>
+                                    <span class="text-gray-600">
+                                        ${item.name}
+                                    </span>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
 
         // KARTU BULAN
         const monthCard = document.createElement("div");
 
         monthCard.className = `border border-gray-200 rounded-xl overflow-hidden hover:border-green-300 hover:shadow-sm transition`;
 
+        
         monthCard.innerHTML = `
 
             <div class="px-3 py-2.5 flex items-center justify-between
@@ -194,7 +272,11 @@ function renderAnnualCalendar() {
                 </div>
 
             </div>
+
+            ${holidayListHTML}
+
         `;
+
 
         grid.appendChild(monthCard);
 
