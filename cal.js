@@ -400,7 +400,7 @@ function deleteHoliday() {
     if (!editingHolidayId) return;
     const btn = document.getElementById("btn-delete-holiday");
     btn.disabled = true;
-    btn.textContent = "Menghapus...";
+    btn.innerHTML = '<i class="ph ph-trash mr-1"></i> Menghapus...';
     showAlert({
       type: "question",
       title: "Hapus hari libur",
@@ -422,13 +422,13 @@ function deleteHoliday() {
             showToast('Terjadi kesalahan pada server','error');
         } finally {
             btn.disabled = false;
-            btn.textContent = "Hapus";
+            btn.innerHTML = '<i class="ph ph-trash mr-1"></i> Hapus';
         }
       },
 
       onCancel: function () {
         btn.disabled = false;
-        btn.textContent = "Hapus";
+        btn.innerHTML = '<i class="ph ph-trash mr-1"></i> Hapus';
       }
     });
 }
