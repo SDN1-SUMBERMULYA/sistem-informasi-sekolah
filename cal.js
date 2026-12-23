@@ -2,8 +2,6 @@
 // KONFIGURASI KALENDER
 // ====================================
 
-let calendarYear = new Date().getFullYear();
-
 const monthNames = [
     "Januari", "Februari", "Maret",
     "April", "Mei", "Juni",
@@ -15,10 +13,10 @@ const dayNames = [
     "Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"
 ];
 
-// Data hari libur disimpan berdasarkan tanggal
 let holidayData = {};
-
 let editingHolidayDate = null;
+let calendarYear = new Date().getFullYear();
+let editingHolidayId = null;
 
 
 // ====================================
@@ -300,13 +298,15 @@ function resetCalendarYear() {
 // BUKA MODAL
 // ====================================
 
-function openHolidayModal(dateKey) {
 
-    editingHolidayDate = dateKey;
+function openHolidayModal(dateKey) {
 
     const holiday = holidayData[dateKey];
 
-    document.getElementById("holiday-start").value = dateKey;
+    editingHolidayId = holiday ? holiday.id : null;
+
+    document.getElementById("holiday-start").value =
+        holiday ? holiday.startDate : dateKey;
 
     document.getElementById("holiday-end").value =
         holiday ? holiday.endDate : dateKey;
@@ -322,10 +322,10 @@ function openHolidayModal(dateKey) {
     const modal = document.getElementById("holiday-modal");
 
     modal.classList.remove("hidden");
-
     modal.classList.add("flex");
 
 }
+
 
 
 // ====================================
@@ -337,10 +337,9 @@ function closeHolidayModal() {
     const modal = document.getElementById("holiday-modal");
 
     modal.classList.add("hidden");
-
     modal.classList.remove("flex");
 
-    editingHolidayDate = null;
+    editingHolidayId = null;
 
 }
 
@@ -349,146 +348,110 @@ function closeHolidayModal() {
 // SIMPAN HARI LIBUR
 // ====================================
 
-function saveHoliday() {
+
+async function saveHoliday() {
 
     const name = document.getElementById("holiday-name").value.trim();
-
     const startDate = document.getElementById("holiday-start").value;
-
     const endDate = document.getElementById("holiday-end").value;
 
-    const error = document.getElementById("holiday-error");
-
-    function showError(message) {
-
-        error.textContent = message;
-
-        error.classList.remove("hidden");
-
-    }
-
     if (!name) {
-
-        showError("Nama hari libur harus diisi.");
-
+        showToast("Nama hari libur harus diisi.", "error");
         return;
-
     }
 
     if (!startDate || !endDate) {
-
-        showError("Tanggal mulai dan selesai harus diisi.");
-
+        showToast("Tanggal mulai dan selesai harus diisi.", "error");
         return;
-
     }
 
     if (startDate > endDate) {
-
-        showError("Tanggal selesai tidak boleh sebelum tanggal mulai.");
-
+        showToast("Tanggal selesai tidak boleh sebelum tanggal mulai.", "error");
         return;
-
     }
 
-    // Hapus data lama pada rentang yang sedang diedit
-    if (editingHolidayDate) {
+    const btn = document.getElementById("btn-save-holiday");
 
-        Object.keys(holidayData).forEach(date => {
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
 
-            const item = holidayData[date];
+    const payload = {
+        id: editingHolidayId,
+        startDate: startDate,
+        endDate: endDate,
+        name: name
+    };
 
-            if (
-                item.startDate === editingHolidayDate ||
-                (
-                    date >= editingHolidayDate &&
-                    date <= (item.endDate || date)
-                )
-            ) {
+    try {
+        const res = await fetchAPI('saveHolidayToSheet', {token: TOKEN, data: payload});
+        btn.disabled = false;
+        btn.textContent = "Simpan";
 
-                delete holidayData[date];
+        if (!res || !res.success) {
+            showToast(res ? res.message : "Gagal menyimpan hari libur.");
+            return;
+        }
+        closeHolidayModal();
+        loadHolidayData();
 
-            }
-
-        });
-
+    } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Simpan";
+        showToast(err.message || "Terjadi kesalahan server.", "error");
     }
-
-    // Simpan semua tanggal dalam rentang
-    const start = new Date(startDate + "T00:00:00");
-
-    const end = new Date(endDate + "T00:00:00");
-
-    const current = new Date(start);
-
-    while (current <= end) {
-
-        const key = [
-            current.getFullYear(),
-            String(current.getMonth() + 1).padStart(2, "0"),
-            String(current.getDate()).padStart(2, "0")
-        ].join("-");
-
-        holidayData[key] = {
-            name: name,
-            startDate: startDate,
-            endDate: endDate
-        };
-
-        current.setDate(current.getDate() + 1);
-
-    }
-
-    // Simpan ke browser
-    localStorage.setItem(
-        "school_holidays",
-        JSON.stringify(holidayData)
-    );
-
-    closeHolidayModal();
-
-    renderAnnualCalendar();
-
 }
+
 
 
 // ====================================
 // HAPUS HARI LIBUR
 // ====================================
-
 function deleteHoliday() {
 
-    if (!editingHolidayDate) return;
+    if (!editingHolidayId) return;
 
-    const holiday = holidayData[editingHolidayDate];
+    if (!confirm("Yakin ingin menghapus hari libur ini?")) {
+        return;
+    }
 
-    if (!holiday) return;
+    const btn = document.getElementById("btn-delete-holiday");
 
-    Object.keys(holidayData).forEach(date => {
+    btn.disabled = true;
+    btn.textContent = "Menghapus...";
 
-        const item = holidayData[date];
+    google.script.run
 
-        if (
-            item.startDate === holiday.startDate &&
-            item.endDate === holiday.endDate
-        ) {
+        .withSuccessHandler(function(res) {
 
-            delete holidayData[date];
+            btn.disabled = false;
+            btn.textContent = "Hapus";
 
-        }
+            if (!res || !res.success) {
+                alert(
+                    res ? res.message : "Gagal menghapus hari libur."
+                );
+                return;
+            }
 
-    });
+            closeHolidayModal();
 
-    localStorage.setItem(
-        "school_holidays",
-        JSON.stringify(holidayData)
-    );
+            loadHolidayData();
 
-    closeHolidayModal();
+        })
 
-    renderAnnualCalendar();
+        .withFailureHandler(function(err) {
+
+            btn.disabled = false;
+            btn.textContent = "Hapus";
+
+            alert(err.message || "Terjadi kesalahan server.");
+
+        })
+
+        .deleteHolidayFromSheet(editingHolidayId);
 
 }
+
 
 
 // ====================================
