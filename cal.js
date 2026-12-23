@@ -143,19 +143,9 @@ function renderAnnualCalendar() {
 
             daysHTML += `
                 <div class="flex items-center justify-center group relative">
-
-                    <button
-                        type="button"
-                        onclick="openHolidayModal('${dateKey}')"
-                        title="${holiday ? holiday.name : 'Klik untuk mengatur hari libur'}"
-                        class="w-7 h-7 flex items-center justify-center rounded-full text-xs transition ${style}">
-
-                        ${day}
-
+                    <button type="button" onclick="openHolidayModal('${dateKey}')" title="${holiday ? holiday.name : 'Klik untuk mengatur hari libur'}" class="w-7 h-7 flex items-center justify-center rounded-full text-xs transition ${style}">${day}
                     </button>
-
-                </div>
-            `;
+                </div>`;
         }
 
         // ====================================
