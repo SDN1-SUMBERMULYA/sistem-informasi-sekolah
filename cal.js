@@ -42,9 +42,9 @@ async function loadHolidayData() {
 
     const grid = document.getElementById("calendar-grid");
 
-    grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500">
-                        <i class="ph ph-caret-right animate-spin mr-2"></i>
-                        Memuat data hari libur...
+    grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-700">
+                        <i class="animate-spin ph ph-arrows-clockwise mr-2"></i>
+                        Memuat Data Kalender...
                     </div>`;
     try {
         const res = await fetchAPI('getHolidayData', {});
@@ -293,7 +293,7 @@ function openHolidayModal(dateKey) {
 
     const holiday = holidayData[dateKey];
     editingHolidayId = holiday ? holiday.id : null;
-console.log(holiday);
+
     document.getElementById("holiday-start").value =
         holiday ? holiday.startDate : dateKey;
 
@@ -398,47 +398,39 @@ async function saveHoliday() {
 function deleteHoliday() {
 
     if (!editingHolidayId) return;
-
-    if (!confirm("Yakin ingin menghapus hari libur ini?")) {
-        return;
-    }
-
     const btn = document.getElementById("btn-delete-holiday");
-
     btn.disabled = true;
     btn.textContent = "Menghapus...";
+    showAlert({
+      type: "question",
+      title: "Hapus hari libur",
+      message: 'Yakin ingin menghapus hari libur ini?',
+      okText: "Hapus",
+      cancelText: "Batal",
+      showCancel: true,
 
-    google.script.run
-
-        .withSuccessHandler(function(res) {
-
-            btn.disabled = false;
-            btn.textContent = "Hapus";
-
-            if (!res || !res.success) {
-                alert(
-                    res ? res.message : "Gagal menghapus hari libur."
-                );
-                return;
+      onOk: async function () {
+        try {
+            const res = await fetchAPI('deleteHolidayFromSheet', {token:TOKEN, id:editingHolidayId});
+            if (res.success) {
+                closeHolidayModal();
+                loadHolidayData();
+            } else {
+                showToast('Terjadi kesalahan','error');
             }
-
-            closeHolidayModal();
-
-            loadHolidayData();
-
-        })
-
-        .withFailureHandler(function(err) {
-
+        } catch (err) {
+            showToast('Terjadi kesalahan pada server','error');
+        } finally {
             btn.disabled = false;
             btn.textContent = "Hapus";
+        }
+      },
 
-            alert(err.message || "Terjadi kesalahan server.");
-
-        })
-
-        .deleteHolidayFromSheet(editingHolidayId);
-
+      onCancel: function () {
+        btn.disabled = false;
+        btn.textContent = "Hapus";
+      }
+    });
 }
 
 
