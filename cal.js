@@ -292,9 +292,8 @@ function resetCalendarYear() {
 function openHolidayModal(dateKey) {
 
     const holiday = holidayData[dateKey];
-
     editingHolidayId = holiday ? holiday.id : null;
-
+console.log(holiday);
     document.getElementById("holiday-start").value =
         holiday ? holiday.startDate : dateKey;
 
@@ -378,7 +377,7 @@ async function saveHoliday() {
         btn.textContent = "Simpan";
 
         if (!res || !res.success) {
-            showToast(res ? res.message : "Gagal menyimpan hari libur.");
+            showToast(res ? res.message : "Gagal menyimpan hari libur.", "error");
             return;
         }
         closeHolidayModal();
