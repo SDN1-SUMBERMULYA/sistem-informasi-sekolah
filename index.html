@@ -561,9 +561,9 @@
 
                         <!-- FOOTER -->
                         <div class="px-4 py-3 border-t border-gray-100 flex justify-between items-center">
-                            <span class="text-xs text-gray-400" id="calendar-footer">
-                                Menampilkan Kalender Tahun
-                            </span>
+                            <p class="text-xs text-gray-400">Menampilkan Kalender Tahun
+                                <span class="text-gray-700 font-bold" id="calendar-footer"></span>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -792,22 +792,18 @@
             <!-- FOOTER MODAL -->
             <div class="px-5 py-4 bg-gray-50 border-t border-gray-100 flex justify-between gap-2">
 
-                <button onclick="deleteHoliday()"
-                    id="btn-delete-holiday"
-                    class="hidden px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg">
+                <button onclick="deleteHoliday()" id="btn-delete-holiday" class="hidden px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg">
                     <i class="ph ph-trash mr-1"></i>
                     Hapus
                 </button>
 
                 <div class="flex gap-2 ml-auto">
 
-                    <button onclick="closeHolidayModal()"
-                        class="px-4 py-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-lg">
+                    <button onclick="closeHolidayModal()" class="px-4 py-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-lg">
                         Batal
                     </button>
 
-                    <button onclick="saveHoliday()"
-                        class="px-4 py-2 text-sm text-white bg-green-800 hover:bg-green-900 rounded-lg">
+                    <button onclick="saveHoliday()" id="btn-save-holiday" class="px-4 py-2 text-sm text-white bg-green-800 hover:bg-green-900 rounded-lg">
                         <i class="ph ph-floppy-disk mr-1"></i>
                         Simpan
                     </button>
