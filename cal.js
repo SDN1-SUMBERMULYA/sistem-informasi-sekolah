@@ -56,19 +56,8 @@ async function loadHolidayData() {
             return;
         }
 
-        // Ambil data dari Google Sheets
-        const data = res.data || [];
-        // Masukkan setiap hari libur ke kalender
-        data.forEach(row => {
-            addHolidayToCalendar({
-                id: row[0],
-                startDate: row[1],
-                endDate: row[2],
-                name: row[3],
-                year: row[4],
-                source: row[5]
-            });
-        });
+        // Masukkan data dari Google Sheets
+        holidayData = res.data || {};
 
         // Render kalender
         renderAnnualCalendar();
@@ -85,10 +74,13 @@ async function loadHolidayData() {
         }
 }
 
+
 function renderAnnualCalendar() {
 
     document.getElementById("calendar-year").textContent = calendarYear;
-    document.getElementById("calendar-footer").textContent = 'Menampilkan Kalender Tahun: ' + calendarYear;
+
+    document.getElementById("calendar-footer").textContent =
+        'Menampilkan Kalender Tahun: ' + calendarYear;
 
     const grid = document.getElementById("calendar-grid");
 
@@ -108,7 +100,10 @@ function renderAnnualCalendar() {
 
         let daysHTML = "";
 
+        // ====================================
         // HEADER HARI
+        // ====================================
+
         dayNames.forEach(day => {
 
             daysHTML += `
@@ -119,20 +114,26 @@ function renderAnnualCalendar() {
 
         });
 
+        // ====================================
         // SPASI SEBELUM TANGGAL 1
+        // ====================================
+
         for (let i = 0; i < firstDay; i++) {
 
             daysHTML += `<div></div>`;
 
         }
 
-        
+        // ====================================
         // TANGGAL
+        // ====================================
+
         for (let day = 1; day <= totalDays; day++) {
 
             const dateKey = formatDateKey(calendarYear, month, day);
 
             const dateObj = new Date(calendarYear, month, day);
+
             const isSunday = dateObj.getDay() === 0;
 
             const isToday =
@@ -140,23 +141,49 @@ function renderAnnualCalendar() {
                 today.getMonth() === month &&
                 today.getDate() === day;
 
-            const holiday = holidayData[dateKey];
+            // Ambil semua hari libur pada tanggal ini
+            const holidays = holidayData[dateKey] || [];
 
+            const hasHoliday = holidays.length > 0;
+
+            // Gabungkan nama hari libur untuk tooltip
+            const holidayTitle = hasHoliday
+                ? holidays.map(h => h.name).join(" | ")
+                : "Klik untuk mengatur hari libur";
+
+            // Warna tanggal
             let style = "text-gray-700 hover:bg-green-50";
 
-            if (holiday) {
+            if (hasHoliday) {
+
                 style = "bg-red-100 text-red-700 hover:bg-red-200";
+
             } else if (isSunday) {
+
                 style = "text-red-600 hover:bg-red-50";
+
             } else if (isToday) {
+
                 style = "bg-green-700 text-white";
+
             }
 
             daysHTML += `
                 <div class="flex items-center justify-center group relative">
-                    <button type="button" onclick="openHolidayModal('${dateKey}')" title="${holiday ? holiday.name : 'Klik untuk mengatur hari libur'}" class="w-7 h-7 flex items-center justify-center rounded-full text-xs transition ${style}">${day}
+
+                    <button
+                        type="button"
+                        onclick="openHolidayModal('${dateKey}')"
+                        title="${holidayTitle}"
+                        class="w-7 h-7 flex items-center justify-center rounded-full text-xs transition ${style}">
+
+                        ${day}
+
                     </button>
-                </div>`;
+
+                </div>
+            `;
+
         }
 
         // ====================================
@@ -165,88 +192,160 @@ function renderAnnualCalendar() {
 
         const monthlyHolidays = [];
 
+        // Cari semua tanggal yang memiliki hari libur
         const holidayDates = Object.keys(holidayData)
+
             .filter(date => {
+
                 return date.startsWith(
                     `${calendarYear}-${String(month + 1).padStart(2, "0")}`
                 );
+
             })
+
             .sort();
 
+        // Mencegah hari libur yang sama muncul berulang kali
         const processedHolidays = new Set();
 
         holidayDates.forEach(date => {
 
-            const holiday = holidayData[date];
+            // Ambil semua hari libur pada tanggal tersebut
+            const holidays = holidayData[date] || [];
 
-            if (!holiday) return;
+            // Periksa setiap hari libur
+            holidays.forEach(holiday => {
 
-            // Hindari menampilkan libur yang sama berulang kali
-            const holidayKey = `${holiday.startDate}_${holiday.endDate}_${holiday.name}`;
+                // Identitas unik setiap hari libur
+                const holidayKey =
+                    `${holiday.id}_${holiday.startDate}_${holiday.endDate}`;
 
-            if (processedHolidays.has(holidayKey)) return;
+                // Jika sudah ditampilkan, lewati
+                if (processedHolidays.has(holidayKey)) return;
 
-            processedHolidays.add(holidayKey);
+                processedHolidays.add(holidayKey);
 
-            const startDate = new Date(holiday.startDate + "T00:00:00");
-            const endDate = new Date(holiday.endDate + "T00:00:00");
+                // ====================================
+                // FORMAT TANGGAL
+                // ====================================
 
-            const formatDay = date =>
-                date.toLocaleDateString("id-ID", {
-                    day: "numeric",
-                    month: "long"
+                const startDate = new Date(
+                    holiday.startDate + "T00:00:00"
+                );
+
+                const endDate = new Date(
+                    holiday.endDate + "T00:00:00"
+                );
+
+                const formatDay = date => {
+
+                    return date.toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "long"
+                    });
+
+                };
+
+                let dateLabel;
+
+                if (holiday.startDate === holiday.endDate) {
+
+                    dateLabel = formatDay(startDate);
+
+                } else {
+
+                    dateLabel =
+                        `${formatDay(startDate)} - ${formatDay(endDate)}`;
+
+                }
+
+                // Masukkan ke daftar hari libur
+                monthlyHolidays.push({
+
+                    date: dateLabel,
+                    name: holiday.name,
+                    source: holiday.source || ""
+
                 });
 
-            let dateLabel;
-
-            if (holiday.startDate === holiday.endDate) {
-                dateLabel = formatDay(startDate);
-            } else {
-                dateLabel = `${formatDay(startDate)} - ${formatDay(endDate)}`;
-            }
-
-            monthlyHolidays.push({
-                date: dateLabel,
-                name: holiday.name
             });
 
         });
+
+        // ====================================
+        // HTML DAFTAR HARI LIBUR
+        // ====================================
 
         let holidayListHTML = "";
 
         if (monthlyHolidays.length > 0) {
 
             holidayListHTML = `
+
                 <div class="px-3 pb-1">
+
                     <div class="border-t border-gray-100 pt-2">
+
                         <div class="space-y-1.5">
+
                             ${monthlyHolidays.map(item => `
+
                                 <div class="flex items-start gap-2 text-[11px]">
+
                                     <span class="text-red-600 font-semibold whitespace-nowrap">
                                         ${item.date}
                                     </span>
+
                                     <span class="text-gray-600">
                                         ${item.name}
                                     </span>
+
                                 </div>
+
                             `).join("")}
+
                         </div>
+
                     </div>
+
                 </div>
+
             `;
+
         }
 
-
+        // ====================================
         // KARTU BULAN
+        // ====================================
+
         const monthCard = document.createElement("div");
 
-        monthCard.className = `border rounded-xl overflow-hidden ${isCurrentMonth ? 'hover:border-green-300 border-green-800' : 'hover:border-green-300 border-gray-200'}">${monthNames[month]} hover:shadow-sm transition`;
-        monthCard.innerHTML = `
-            <div class="px-3 py-2.5 flex items-center justify-between ${isCurrentMonth ? 'bg-green-800' : 'bg-gray-50'} border-b border-gray-100">
-                <h4 class="text-sm font-semibold ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">${monthNames[month]}</h4>
+        monthCard.className = `
+            border rounded-xl overflow-hidden
+            ${isCurrentMonth
+                ? 'hover:border-green-300 border-green-800'
+                : 'hover:border-green-300 border-gray-200'}
+            hover:shadow-sm transition
+        `;
 
-                <span class="text-xs font-semibold ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">
+        monthCard.innerHTML = `
+
+            <div class="px-3 py-2.5 flex items-center justify-between
+                ${isCurrentMonth ? 'bg-green-800' : 'bg-gray-50'}
+                border-b border-gray-100">
+
+                <h4 class="text-sm font-semibold
+                    ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">
+
+                    ${monthNames[month]}
+
+                </h4>
+
+                <span class="text-xs font-semibold
+                    ${isCurrentMonth ? 'text-white' : 'text-gray-800'}">
+
                     ${calendarYear}
+
                 </span>
 
             </div>
@@ -265,38 +364,13 @@ function renderAnnualCalendar() {
 
         `;
 
-
         grid.appendChild(monthCard);
 
     }
 
 }
 
-// ====================================
-// JIKA HARI LIBUR LEBIH DARI SATU
-// ====================================
-function addHolidayToCalendar(holiday) {
-    const start = new Date(holiday.startDate + "T00:00:00");
-    const end = new Date(holiday.endDate + "T00:00:00");
 
-    const current = new Date(start);
-
-    while (current <= end) {
-        const dateKey = formatDateKey(
-            current.getFullYear(),
-            current.getMonth(),
-            current.getDate()
-        );
-
-        if (!holidayData[dateKey]) {
-            holidayData[dateKey] = [];
-        }
-
-        holidayData[dateKey].push(holiday);
-
-        current.setDate(current.getDate() + 1);
-    }
-}
 
 // ====================================
 // NAVIGASI TAHUN
@@ -323,35 +397,24 @@ function resetCalendarYear() {
 // ====================================
 // BUKA MODAL
 // ====================================
-
-
 function openHolidayModal(dateKey) {
 
-    const holiday = holidayData[dateKey];
+    const holidays = holidayData[dateKey] || [];
+
+    // Ambil hari libur pertama jika ada
+    const holiday = holidays.length > 0 ? holidays[0] : null;
+
     editingHolidayId = holiday ? holiday.id : null;
 
-    document.getElementById("holiday-start").value =
-        holiday ? holiday.startDate : dateKey;
-
-    document.getElementById("holiday-end").value =
-        holiday ? holiday.endDate : dateKey;
-
-    document.getElementById("holiday-name").value =
-        holiday ? holiday.name : "";
-
+    document.getElementById("holiday-start").value = holiday ? holiday.startDate : dateKey;
+    document.getElementById("holiday-end").value = holiday ? holiday.endDate : dateKey;
+    document.getElementById("holiday-name").value = holiday ? holiday.name : "";
     document.getElementById("holiday-error").classList.add("hidden");
-
-    document.getElementById("btn-delete-holiday")
-        .classList.toggle("hidden", !holiday);
-
+    document.getElementById("btn-delete-holiday").classList.toggle("hidden", !holiday);
     const modal = document.getElementById("holiday-modal");
-
     modal.classList.remove("hidden");
     modal.classList.add("flex");
-
 }
-
-
 
 // ====================================
 // TUTUP MODAL
