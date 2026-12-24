@@ -56,8 +56,19 @@ async function loadHolidayData() {
             return;
         }
 
-        // Masukkan data dari Google Sheets
-        holidayData = res.data || {};
+        // Ambil data dari Google Sheets
+        const data = res.data || [];
+        // Masukkan setiap hari libur ke kalender
+        data.forEach(row => {
+            addHolidayToCalendar({
+                id: row[0],
+                startDate: row[1],
+                endDate: row[2],
+                name: row[3],
+                year: row[4],
+                source: row[5]
+            });
+        });
 
         // Render kalender
         renderAnnualCalendar();
@@ -261,6 +272,31 @@ function renderAnnualCalendar() {
 
 }
 
+// ====================================
+// JIKA HARI LIBUR LEBIH DARI SATU
+// ====================================
+function addHolidayToCalendar(holiday) {
+    const start = new Date(holiday.startDate + "T00:00:00");
+    const end = new Date(holiday.endDate + "T00:00:00");
+
+    const current = new Date(start);
+
+    while (current <= end) {
+        const dateKey = formatDateKey(
+            current.getFullYear(),
+            current.getMonth(),
+            current.getDate()
+        );
+
+        if (!holidayData[dateKey]) {
+            holidayData[dateKey] = [];
+        }
+
+        holidayData[dateKey].push(holiday);
+
+        current.setDate(current.getDate() + 1);
+    }
+}
 
 // ====================================
 // NAVIGASI TAHUN
@@ -413,8 +449,8 @@ function deleteHoliday() {
         try {
             const res = await fetchAPI('deleteHolidayFromSheet', {token:TOKEN, id:editingHolidayId});
             if (res.success) {
-                closeHolidayModal();
                 loadHolidayData();
+                closeHolidayModal();
             } else {
                 showToast('Terjadi kesalahan','error');
             }
