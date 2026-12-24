@@ -370,7 +370,11 @@ function renderAnnualCalendar() {
 
 }
 
+// ====================================
+// JALANKAN KALENDER
+// ====================================
 
+loadHolidayData();
 
 // ====================================
 // NAVIGASI TAHUN
@@ -532,11 +536,22 @@ function deleteHoliday() {
     });
 }
 
-
-
 // ====================================
-// JALANKAN KALENDER
+// CEK HARI LIBUR
 // ====================================
+function cekStatusHariLibur(tanggal) {
+  
+    try {
+        const res = await fetchAPI('cekHariLibur', {token: TOKEN, data: tanggal});
+        if (res.libur) {
+            console.log("Hari Libur:", res.nama);
+        } else {
+            console.log("Bukan Hari Libur");
+        }
 
-loadHolidayData();
+    } catch (err) {
+        console.error("Gagal mengecek hari libur:", err);
+        showToast("Terjadi kesalahan server.", "error");
+    }
+}
 
