@@ -544,9 +544,23 @@ async function cekStatusHariLibur(tanggal) {
     try {
         const res = await fetchAPI('cekHariLibur', {token: TOKEN, data: tanggal});
         if (res.libur) {
-            console.log("Hari Libur:", res.nama);
+            showAlert({
+                type: "warning",
+                title: "Hari Ini Libur Sekolah",
+                message: "Libur: <b>" + res.nama + "</b>",
+                okText: "OK",
+                showCancel: false,
+                onOk: function () {}
+            });
         } else {
-            console.log("Bukan Hari Libur");
+            showAlert({
+                type: "info",
+                title: "Welcome!",
+                message: "<b>Selamat Datang</b>",
+                okText: "OK",
+                showCancel: false,
+                onOk: function () {}
+            });
         }
 
     } catch (err) {
