@@ -543,6 +543,7 @@ async function cekStatusHariLibur(tanggal) {
   
     try {
         const res = await fetchAPI('cekHariLibur', {token: TOKEN, data: tanggal});
+        console.log(tanggal);
         console.log('hasil', res);
         if (res.libur) {
             showAlert({
