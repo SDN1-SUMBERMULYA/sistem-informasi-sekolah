@@ -539,10 +539,10 @@ function deleteHoliday() {
 // ====================================
 // CEK HARI LIBUR
 // ====================================
-async function cekStatusHariLibur(tgl) {
-    const tanggal = String(tgl);  
+async function cekStatusHariLibur(tanggal) {
+  
     try {
-        const res = await fetchAPI('cekHariLibur', {token: TOKEN, data: tanggal});
+        const res = await fetchAPI('cekHariLibur', {token: TOKEN, tanggal: tanggal});
         console.log(tanggal);
         console.log('hasil', res);
         if (res.libur) {
