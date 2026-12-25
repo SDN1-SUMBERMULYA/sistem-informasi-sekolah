@@ -547,7 +547,12 @@ async function cekStatusHariLibur(tanggal) {
             showAlert({
                 type: "warning",
                 title: "Hari Ini Libur Sekolah",
-                message: "<br><b>" + res.nama.join("<br>") + "</b>",
+                message: `
+                <div class="text-left">
+                    <ul class="list-disc list-inside space-y-1 font-semibold">
+                        ${res.nama.map(nama => `<li>${nama}</li>`).join("")}
+                    </ul>
+                </div>`,
                 okText: "OK",
                 showCancel: false,
                 onOk: function () {}
