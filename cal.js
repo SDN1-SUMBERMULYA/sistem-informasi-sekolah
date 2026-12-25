@@ -543,30 +543,28 @@ async function cekStatusHariLibur(tanggal) {
   
     try {
         const res = await fetchAPI('cekHariLibur', {token: TOKEN, tanggal: tanggal});
-        console.log(tanggal);
-        console.log('hasil', res);
         if (res.libur) {
             showAlert({
                 type: "warning",
                 title: "Hari Ini Libur Sekolah",
-                message: "Libur: <b>" + res.nama + "</b>",
+                message: "<br><b>" + res.nama.join("<br>") + "</b>",
                 okText: "OK",
                 showCancel: false,
                 onOk: function () {}
             });
         } else {
-            showAlert({
-                type: "info",
-                title: "Welcome!",
-                message: "<b>Selamat Datang</b>",
-                okText: "OK",
-                showCancel: false,
-                onOk: function () {}
-            });
+            // showAlert({
+            //     type: "info",
+            //     title: "Welcome!",
+            //     message: "<b>Selamat Datang</b>",
+            //     okText: "OK",
+            //     showCancel: false,
+            //     onOk: function () {}
+            // });
         }
 
     } catch (err) {
-        console.error("Gagal mengecek hari libur:", err);
+        console.log("Gagal mengecek hari libur:", err);
         showToast("Terjadi kesalahan server.", "error");
     }
 }
