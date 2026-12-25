@@ -150,7 +150,7 @@ function showApp(nama, role) {
     });
     bukaSetting();
     loadJumlahStatus();
-    cekStatusHariLibur(new Date().toISOString().split('T')[0]);
+    cekStatusHariLibur(2026-12-25);
     document.getElementById('loader').classList.add('hidden');
      
     // Tampilkan Tab Terakhir
