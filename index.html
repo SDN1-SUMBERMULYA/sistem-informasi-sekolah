@@ -505,8 +505,6 @@
                                         <select id="tahun" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
                                             <option value="2026">2026</option>
                                             <option value="2025">2025</option>
-                                            <option value="2024">2024</option>
-                                            <option value="2023">2023</option>
                                         </select>
                                     </div>
                                     <div class="flex flex-col justify-end">
@@ -518,14 +516,90 @@
                             </div>
                             <div id="hasilAbsensi" class="mt-4 mx-4 pb-6"></div>
                         </div>
-                        <div id="content-download" class="hidden">
-                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Unduh File</h3>
-                            <p class="text-sm text-gray-600 mb-4">
-                              Pilih tombol di bawah ini untuk mengunduh file ke perangkat Anda.
-                            </p>
-                            <a href="#" class="inline-block bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors" >
-                              Download Sekarang
-                            </a>
+                        <div id="content-download" class="m-3 hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">
+                                        Tahun Pelajaran
+                                    </label>
+                                    <input type="text" id="report-tahun-pelajaran" placeholder="2026/2027" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">
+                                        Semester
+                                    </label>
+                                    <select id="report-semester" class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">Pilih Semester</option>
+                                        <option value="Ganjil">Ganjil</option>
+                                        <option value="Genap">Genap</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">
+                                        Bulan
+                                    </label>
+                                    <select id="report-bulan" class="w-full border rounded-lg px-3 py-2">
+
+                                        <option value="">Pilih Bulan</option>
+                                        <option value="1">Januari</option>
+                                        <option value="2">Februari</option>
+                                        <option value="3">Maret</option>
+                                        <option value="4">April</option>
+                                        <option value="5">Mei</option>
+                                        <option value="6">Juni</option>
+                                        <option value="7">Juli</option>
+                                        <option value="8">Agustus</option>
+                                        <option value="9">September</option>
+                                        <option value="10">Oktober</option>
+                                        <option value="11">November</option>
+                                        <option value="12">Desember</option>
+
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">
+                                        Tahun
+                                    </label>
+                                    <input type="number" id="report-tahun" value="2026" min="2000" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">
+                                        Kelas
+                                    </label>
+                                    <select id="report-kelas" class="w-full border rounded-lg px-3 py-2">
+
+                                        <option value="SEMUA">Memuat kelas...</option>
+
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">
+                                        Wali Kelas
+                                    </label>
+                                    <input type="text" id="report-wali-kelas" placeholder="Nama wali kelas" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                            </div>
+                            <div class="mt-5 flex flex-wrap gap-3">
+
+                                <button type="button" onclick="downloadAttendanceReport('xlsx')" id="btn-report-excel" class="bg-green-700 hover:bg-green-800 text-white px-4 py-2.5 rounded-lg text-sm font-semibold">
+                                    <i class="ph ph-file-xls mr-1"></i>
+                                    Download Excel
+                                </button>
+                                <button type="button" onclick="downloadAttendanceReport('pdf')" id="btn-report-pdf" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold">
+                                    <i class="ph ph-file-pdf mr-1"></i>
+                                    Download PDF
+                                </button>
+                            </div>
+                            <div id="report-loading" class="hidden mt-4 text-sm text-gray-600">
+                                <i class="ph ph-spinner animate-spin mr-1"></i>
+                                Sedang membuat laporan...
+                            </div>
                         </div>
                     </div>
                 </div>
