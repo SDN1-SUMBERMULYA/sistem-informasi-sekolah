@@ -311,6 +311,35 @@ function initTabs() {
     });
 }
 
+function switchTab(tab) {
+  const tabLihat = document.getElementById('tab-lihat');
+  const tabDownload = document.getElementById('tab-download');
+  const contentLihat = document.getElementById('content-lihat');
+  const contentDownload = document.getElementById('content-download');
+
+  const activeClasses = ['text-blue-600', 'border-blue-600'];
+  const inactiveClasses = ['text-gray-500', 'border-transparent', 'hover:text-gray-700', 'hover:border-gray-300'];
+
+  if (tab === 'lihat') {
+    contentLihat.classList.remove('hidden');
+    contentDownload.classList.add('hidden');
+
+    tabLihat.classList.add(...activeClasses);
+    tabLihat.classList.remove(...inactiveClasses);
+
+    tabDownload.classList.remove(...activeClasses);
+    tabDownload.classList.add(...inactiveClasses);
+  } else {
+    contentDownload.classList.remove('hidden');
+    contentLihat.classList.add('hidden');
+
+    tabDownload.classList.add(...activeClasses);
+    tabDownload.classList.remove(...inactiveClasses);
+
+    tabLihat.classList.remove(...activeClasses);
+    tabLihat.classList.add(...inactiveClasses);
+  }
+}
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('mobile-overlay');
