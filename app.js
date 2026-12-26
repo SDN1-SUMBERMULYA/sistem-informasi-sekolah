@@ -1011,12 +1011,9 @@ async function downloadKartuPDF(e) {
     button.disabled = false;
 }
 
-// ===============================================
-// MANUAL ABSENSI
-// ===============================================
 async function loadDaftarKelas() {
     try {  
-        const selectIds = ["filter-kelas","filterManual","kelas"];
+        const selectIds = ["filter-kelas","filterManual","kelas","report-kelas"];
         const res = await fetchAPI('getDaftarKelas', {});
         if (!res.success) return;
         selectIds.forEach(function(id) {
@@ -1041,6 +1038,9 @@ async function loadDaftarKelas() {
         console.error("Gagal mengambil daftar kelas:", err);
     }
 }
+// ===============================================
+// MANUAL ABSENSI
+// ===============================================
 async function simpanStatusManual(siswaId, tanggal, btn) {
     const originalHTML = btn.innerHTML;
     try {
