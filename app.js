@@ -1383,3 +1383,123 @@ function escapeHTML(value) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 }
+
+/* ==========================================
+   DOWNLOAD DAFTAR HADIR
+========================================== */
+
+async function downloadAttendanceReport(format) {
+
+    const btnExcel = document.getElementById("btn-report-excel");
+    const btnPdf = document.getElementById("btn-report-pdf");
+    const loading = document.getElementById("report-loading");
+
+    const params = {
+
+        tahunPelajaran: document.getElementById(
+            "report-tahun-pelajaran"
+        ).value.trim(),
+
+        semester: document.getElementById(
+            "report-semester"
+        ).value,
+
+        bulan: document.getElementById(
+            "report-bulan"
+        ).value,
+
+        tahun: document.getElementById(
+            "report-tahun"
+        ).value,
+
+        kelas: document.getElementById(
+            "report-kelas"
+        ).value,
+
+        waliKelas: document.getElementById(
+            "report-wali-kelas"
+        ).value.trim(),
+
+        format: format
+
+    };
+
+    // Validasi
+    if (!params.tahunPelajaran) {
+        showToast("Tahun pelajaran wajib diisi.", "error");
+        return;
+    }
+
+    if (!params.semester || !params.bulan || !params.tahun) {
+        showToast("Lengkapi semester, bulan, dan tahun.", "error");
+        return;
+    }
+
+    if (!params.waliKelas) {
+        showToast("Nama wali kelas wajib diisi.", "error");
+        return;
+    }
+
+    try {
+
+        btnExcel.disabled = true;
+        btnPdf.disabled = true;
+
+        loading.classList.remove("hidden");
+
+        const res = await fetchAPI("generateAbsensiReport", { token: TOKEN, params: params });
+
+        if (!res || !res.success) {
+            throw new Error(
+                res?.message || "Gagal membuat laporan."
+            );
+        }
+
+        // Konversi Base64 menjadi Blob
+        const binary = atob(res.base64);
+
+        const bytes = new Uint8Array(binary.length);
+
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+
+        const blob = new Blob(
+            [bytes],
+            { type: res.mimeType }
+        );
+
+        // Download file
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = res.filename;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showToast("Laporan berhasil diunduh.", "success");
+
+    } catch (err) {
+
+        console.error("Download laporan:", err);
+
+        showToast(err.message || "Gagal mengunduh laporan.", "error");
+
+    } finally {
+
+        btnExcel.disabled = false;
+        btnPdf.disabled = false;
+
+        loading.classList.add("hidden");
+
+    }
+
+}
