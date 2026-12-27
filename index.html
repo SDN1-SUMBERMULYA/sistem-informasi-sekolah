@@ -520,25 +520,13 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                                 <div>
-                                    <label class="block text-sm font-medium mb-1">
+                                    <label for="report-tahun-pelajaran" class="block text-sm font-medium mb-1">
                                         Tahun Pelajaran
                                     </label>
-                                    <input type="text" id="report-tahun-pelajaran" placeholder="2026/2027" class="w-full border rounded-lg px-3 py-2">
+                                    <input type="text" id="report-tahun-pelajaran" placeholder="Tahun Pelajaran" class="w-full border rounded-lg px-3 py-2">
                                 </div>
-
                                 <div>
-                                    <label class="block text-sm font-medium mb-1">
-                                        Semester
-                                    </label>
-                                    <select id="report-semester" class="w-full border rounded-lg px-3 py-2">
-                                        <option value="">Pilih Semester</option>
-                                        <option value="Ganjil">Ganjil</option>
-                                        <option value="Genap">Genap</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium mb-1">
+                                    <label for="report-bulan" class="block text-sm font-medium mb-1">
                                         Bulan
                                     </label>
                                     <select id="report-bulan" class="w-full border rounded-lg px-3 py-2">
@@ -561,14 +549,14 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium mb-1">
+                                    <label for="report-tahun" class="block text-sm font-medium mb-1">
                                         Tahun
                                     </label>
                                     <input type="number" id="report-tahun" value="2026" min="2000" class="w-full border rounded-lg px-3 py-2">
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium mb-1">
+                                    <label for="report-kelas" class="block text-sm font-medium mb-1">
                                         Kelas
                                     </label>
                                     <select id="report-kelas" class="w-full border rounded-lg px-3 py-2">
@@ -579,7 +567,7 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium mb-1">
+                                    <label for="report-wali-kelas" class="block text-sm font-medium mb-1">
                                         Wali Kelas
                                     </label>
                                     <input type="text" id="report-wali-kelas" placeholder="Nama wali kelas" class="w-full border rounded-lg px-3 py-2">
@@ -587,18 +575,18 @@
                             </div>
                             <div class="mt-5 flex flex-wrap gap-3">
 
-                                <button type="button" onclick="downloadAttendanceReport('xlsx')" id="btn-report-excel" class="bg-green-700 hover:bg-green-800 text-white px-4 py-2.5 rounded-lg text-sm font-semibold">
-                                    <i class="ph ph-file-xls mr-1"></i>
+                                <button type="button" onclick="downloadAttendanceReport('xlsx')" id="btn-report-excel" class="flex items-center bg-green-700 hover:bg-green-800 text-white px-4 rounded-lg text-sm font-semibold">
+                                    <i class="ph ph-file-xls mr-1 text-3xl"></i>
                                     Download Excel
                                 </button>
-                                <button type="button" onclick="downloadAttendanceReport('pdf')" id="btn-report-pdf" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold">
-                                    <i class="ph ph-file-pdf mr-1"></i>
+                                <button type="button" onclick="downloadAttendanceReport('pdf')" id="btn-report-pdf" class="flex items-center bg-red-600 hover:bg-red-700 text-white px-4 rounded-lg text-sm font-semibold">
+                                    <i class="ph ph-file-pdf mr-1 text-3xl"></i>
                                     Download PDF
                                 </button>
                             </div>
-                            <div id="report-loading" class="hidden mt-4 text-sm text-gray-600">
-                                <i class="ph ph-spinner animate-spin mr-1"></i>
-                                Sedang membuat laporan...
+                            <div id="report-loading" class="hidden flex gap-2 items-center mt-4 text-gray-600 text-sm">
+                                <div class="h-6 w-6 animate-spin rounded-full border-4 border-green-900 border-t-transparent mb-2"></div>
+                                <p class="text-green-900 text-xs font-bold">Sedang membuat laporan...</p>
                             </div>
                         </div>
                     </div>
