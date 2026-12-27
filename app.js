@@ -1393,16 +1393,23 @@ async function downloadAttendanceReport(format) {
     const btnExcel = document.getElementById("btn-report-excel");
     const btnPdf = document.getElementById("btn-report-pdf");
     const loading = document.getElementById("report-loading");
-
+    function tentukanSemester(bulan) {
+      if (bulan >= 7 && bulan <= 12) {
+        return "Ganjil";
+      } else if (bulan >= 1 && bulan <= 6) {
+        return "Genap";
+      }
+      return "";
+    }
+    const bulanDiPilih = parseInt(document.getElementById("report-bulan").value);
+    const fixSemester = tentukanSemester(bulanDiPilih);
     const params = {
 
         tahunPelajaran: document.getElementById(
             "report-tahun-pelajaran"
         ).value.trim(),
 
-        semester: document.getElementById(
-            "report-semester"
-        ).value,
+        semester: fixSemester,
 
         bulan: document.getElementById(
             "report-bulan"
@@ -1430,7 +1437,7 @@ async function downloadAttendanceReport(format) {
         return;
     }
 
-    if (!params.semester || !params.bulan || !params.tahun) {
+    if (!params.bulan || !params.tahun) {
         showToast("Lengkapi semester, bulan, dan tahun.", "error");
         return;
     }
