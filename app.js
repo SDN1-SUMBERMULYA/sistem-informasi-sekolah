@@ -317,8 +317,8 @@ function switchTab(tab) {
   const contentLihat = document.getElementById('content-lihat');
   const contentDownload = document.getElementById('content-download');
 
-  const activeClasses = ['text-blue-600', 'border-blue-600'];
-  const inactiveClasses = ['text-gray-500', 'border-transparent', 'hover:text-gray-700', 'hover:border-gray-300'];
+  const activeClasses = ['text-green-600', 'border-green-600'];
+  const inactiveClasses = ['text-gray-900', 'border-transparent', 'hover:text-green-700', 'hover:border-green-600'];
 
   if (tab === 'lihat') {
     contentLihat.classList.remove('hidden');
