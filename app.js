@@ -1396,7 +1396,7 @@ async function downloadAttendanceReport(format) {
     const params = {
         tahunPelajaran: tahunPelajaran,
         semester: fixSemester,
-        bulan: document.getElementById("filter").value,
+        bulan: document.getElementById("bulan").value,
         tahun: document.getElementById("tahun").value,
         kelas: document.getElementById("kelas").value,
         waliKelas: '-',
