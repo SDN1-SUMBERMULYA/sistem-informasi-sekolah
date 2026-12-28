@@ -552,6 +552,7 @@ async function bukaSetting() {
         const res = await fetchAPI('getSetting', { token: TOKEN });
         if (res.success) {
             sheetPengaturan = res;
+            tahunPelajaran = res.tahunAjar;
             document.getElementById('namaSekolah').value = res.namaSekolah || '';
             document.getElementById('npsn').value = res.npsn || '';
             document.getElementById('kepalaSekolah').value = res.kepalaSekolah || '';
@@ -564,7 +565,6 @@ async function bukaSetting() {
             document.getElementById('tkepalaSekolah').textContent = res.kepalaSekolah || '-';
             document.getElementById('tnip').textContent = res.nip || '-';
             document.getElementById('ttahunAjar').textContent = 'Tahun Pelajaran '+res.tahunAjar || '';
-            tahunPelajaran = res.tahunAjar;
         } else {
             console.error("Gagal load Setting", res);
         }
@@ -1391,7 +1391,7 @@ async function downloadAttendanceReport(format) {
       }
       return "";
     }
-    const bulanDiPilih = parseInt(document.getElementById("filter").value);
+    const bulanDiPilih = parseInt(document.getElementById("bulan").value);
     const fixSemester = tentukanSemester(bulanDiPilih);
     const params = {
         tahunPelajaran: tahunPelajaran,
