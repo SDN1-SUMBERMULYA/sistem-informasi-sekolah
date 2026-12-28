@@ -571,11 +571,13 @@ async function bukaSetting() {
             document.getElementById('kepalaSekolah').value = res.kepalaSekolah || '';
             document.getElementById('nip').value = res.nip || '';
             document.getElementById('batasTelat').value = res.batasTelat || '';
+            document.getElementById('tahunAjar').value = res.tahunAjar || '';
             
             document.getElementById('tnamaSekolah').textContent = res.namaSekolah || '-';
             document.getElementById('tnpsn').textContent = res.npsn || '-';
             document.getElementById('tkepalaSekolah').textContent = res.kepalaSekolah || '-';
             document.getElementById('tnip').textContent = res.nip || '-';
+            document.getElementById('ttahunAjar').textContent = res.tahunAjar || '-';
         } else {
             console.error("Gagal load Setting", res);
         }
@@ -591,9 +593,10 @@ async function simpanSetting() {
         kepalaSekolah: document.getElementById('kepalaSekolah').value.trim(),
         nip: document.getElementById('nip').value.trim(),
         batasTelat: document.getElementById('batasTelat').value.trim()
+        tahunAjar: document.getElementById('tahunAjar').value.trim()
     };
 
-    if (!data.namaSekolah || !data.npsn || !data.kepalaSekolah || !data.nip || !data.batasTelat) {
+    if (!data.namaSekolah || !data.npsn || !data.kepalaSekolah || !data.nip || !data.tahunAjar || !data.batasTelat) {
         showToast('Isi bagian yang masih kosong!', 'error');
         return;
     }
