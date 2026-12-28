@@ -173,7 +173,7 @@
                             <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
                                 <div class="bg-green-800 px-6 py-2">
                                     <h2 class="text-lg font-bold text-white">Informasi Sekolah</h2>
-                                    <p class="text-sm text-green-100">Data profil sekolah</p>
+                                    <p class="text-sm text-green-100">Tahun Pelajaran <span id="ttahunAjar" class="font-semibold"></span></p>
                                 </div>
                                 <div class="divide-y divide-gray-100">
                                     <div class="grid grid-cols-1 gap-1 px-6 py-2 sm:grid-cols-3 sm:gap-4">
@@ -465,13 +465,13 @@
                             <div class="m-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                                     <div class="flex flex-col gap-1.5">
-                                        <label class="text-sm font-medium text-gray-600">Kelas</label>
+                                        <label for="kelas" class="text-sm font-medium text-gray-600">Kelas</label>
                                         <select id="kelas" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-green-900 focus:border-green-900">
                                             <option value="">Semua Kelas</option>
                                         </select>
                                     </div>
                                     <div class="flex flex-col gap-1.5">
-                                        <label class="text-sm font-medium text-gray-600">Periode</label>
+                                        <label for="filter" class="text-sm font-medium text-gray-600">Periode</label>
                                         <select id="filter" onchange="ubahFilter()" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-green-900 focus:border-green-900">
                                             <option value="harian">Harian</option>
                                             <option value="mingguan">Mingguan</option>
@@ -480,11 +480,11 @@
                                         </select>
                                     </div>
                                     <div id="boxTanggal" class="flex flex-col gap-1.5">
-                                        <label class="text-sm font-medium text-gray-600">Tanggal</label>
+                                        <label for="tanggal" class="text-sm font-medium text-gray-600">Tanggal</label>
                                         <input type="date" id="tanggal" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-green-900 focus:border-green-900">
                                     </div>
                                     <div id="boxBulan" class="hidden flex-col gap-1.5">
-                                        <label class="text-sm font-medium text-gray-600">Bulan</label>
+                                        <label for="bulan" class="text-sm font-medium text-gray-600">Bulan</label>
                                         <select id="bulan" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
                                             <option value="1">Januari</option>
                                             <option value="2">Februari</option>
@@ -501,7 +501,7 @@
                                         </select>
                                     </div>
                                     <div id="boxTahun" class="hidden flex-col gap-1.5">
-                                        <label class="text-sm font-medium text-gray-600">Tahun</label>
+                                        <label for="tahun" class="text-sm font-medium text-gray-600">Tahun</label>
                                         <select id="tahun" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
                                             <option value="2026">2026</option>
                                             <option value="2025">2025</option>
@@ -663,25 +663,25 @@
                                 </div>
                                 <div class="space-y-6 sm:space-y-5">
                                     <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
-                                        <label class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Nama Sekolah</label>
+                                        <label for="namaSekolah" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Nama Sekolah</label>
                                         <div class="mt-1 sm:mt-0 sm:col-span-2">
                                             <input type="text" id="namaSekolah" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
                                         </div>
                                     </div>
                                     <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
-                                        <label class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">NPSN</label>
+                                        <label for="npsn" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">NPSN</label>
                                         <div class="mt-1 sm:mt-0 sm:col-span-2">
                                             <input type="number" id="npsn" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
                                         </div>
                                     </div>
                                     <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
-                                        <label class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Kepala Sekolah</label>
+                                        <label for="kepalaSekolah" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Kepala Sekolah</label>
                                         <div class="mt-1 sm:mt-0 sm:col-span-2">
                                             <input type="text" id="kepalaSekolah" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
                                         </div>
                                     </div>
                                     <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
-                                        <label class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">NIP</label>
+                                        <label for="nip" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">NIP</label>
                                         <div class="mt-1 sm:mt-0 sm:col-span-2">
                                             <input type="text" id="nip" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
                                         </div>
@@ -690,13 +690,19 @@
                             </div>
                             <div class="pt-8 space-y-6 sm:pt-10 sm:space-y-5">
                                 <div>
-                                    <h3 class="text-lg font-medium text-gray-900">Batas Telat Absensi</h3>
+                                    <h3 class="text-lg font-medium text-gray-900">Lain-lain</h3>
                                 </div>
                                 <div class="space-y-6 sm:space-y-5">
                                     <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
-                                        <label class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Batas Jam (HH:mm)</label>
+                                        <label for="tahunAjar" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Batas Jam Telat</label>
                                         <div class="mt-1 sm:mt-0 sm:col-span-2">
-                                            <input type="time" id="batasTelat" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
+                                            <input type="text" placeholder="2026/2027" id="tahunAjar" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
+                                        </div>
+                                    </div>
+                                    <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
+                                        <label for="batasTelat" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Batas Jam Telat</label>
+                                        <div class="mt-1 sm:mt-0 sm:col-span-2">
+                                            <input type="time" placeholder="07.30" id="batasTelat" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
                                         </div>
                                     </div>
                                 </div>
@@ -830,34 +836,27 @@
             <div class="p-5 space-y-4">
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                    <label for="holiday-name" class="block text-sm font-medium text-gray-700 mb-1">
                         Nama Hari Libur
                     </label>
 
-                    <input type="text"
-                        id="holiday-name"
-                        placeholder="Contoh: Libur Nasional"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="text" id="holiday-name" placeholder="Contoh: Libur Nasional" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                    <label for="holiday-start" class="block text-sm font-medium text-gray-700 mb-1">
                         Tanggal Mulai
                     </label>
 
-                    <input type="date"
-                        id="holiday-start"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="date" id="holiday-start" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                    <label for="holiday-end" class="block text-sm font-medium text-gray-700 mb-1">
                         Tanggal Selesai
                     </label>
 
-                    <input type="date"
-                        id="holiday-end"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="date" id="holiday-end" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-500">
                 </div>
 
                 <p class="text-xs text-gray-400">
