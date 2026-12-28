@@ -103,7 +103,7 @@
             </div>
             <div class="flex-1 overflow-y-auto py-4" role="tablist">
                 <nav class="space-y-1 px-3">
-                    <button role="tab" aria-selected="true" aria-controls="panel-dashboard" id="tab-dashboard" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors bg-green-800 text-white border-l-4 border-green-400 shadow-sm">
+                    <button role="tab" aria-selected="true" aria-controls="panel-dashboard" id="tab-dashboard" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors bg-green-800 text-white hover:bg-green-800 border-l-4 border-green-400 shadow-sm">
                         <i class="ph ph-gauge text-xl mr-3"></i>Beranda
                     </button>
                     <button role="tab" aria-selected="false" aria-controls="panel-reports" id="tab-reports" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors text-green-100 hover:bg-green-800 border-l-4 border-transparent">
@@ -152,7 +152,7 @@
                     <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100">
                         <i class="ph ph-list text-2xl"></i>
                     </button>
-                    <div class="hidden md:flex flex-col ml-2">
+                    <div class="flex flex-col ml-2">
                         <span class="text-xl font-bold text-gray-800" id="header-title">Beranda Overview</span>
                         <span class="text-xs text-gray-500" id="subheader">Selamat datang kembali!</span>
                     </div>
@@ -173,7 +173,7 @@
                             <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
                                 <div class="bg-green-800 px-6 py-2">
                                     <h2 class="text-lg font-bold text-white">Informasi Sekolah</h2>
-                                    <p class="text-sm text-green-100">Tahun Pelajaran <span id="ttahunAjar" class="font-semibold"></span></p>
+                                    <p id="ttahunAjar" class="text-sm text-green-100">Data profil sekolah</p>
                                 </div>
                                 <div class="divide-y divide-gray-100">
                                     <div class="grid grid-cols-1 gap-1 px-6 py-2 sm:grid-cols-3 sm:gap-4">
@@ -451,87 +451,32 @@
                 <div id="panel-rekap" role="tabpanel" class="tab-panel hidden fade-in">
                     <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden min-h-screen">
                         <div class="py-5">
-                            <h3 class="font-bold leading-6 px-6 text-center text-gray-900 text-lg underline">Rekap Absensi</h3>
-                            <div class="flex border-b border-gray-200">
-                              <button id="tab-lihat" onclick="switchTab('lihat')" class="flex-1 pt-3 pb-0 px-4 font-semibold text-green-600 border-b-2 border-green-600 focus:outline-none transition-colors">
-                                Lihat Rekap
-                              </button>
-                              <button id="tab-download" onclick="switchTab('download')" class="flex-1 pt-3 pb-0 px-4 font-semibold text-gray-900 border-b-2 border-transparent hover:text-green-700 hover:border-green-600 focus:outline-none transition-colors" >
-                                Download Rekap
-                              </button>
-                            </div>
+                            <h3 class="font-bold leading-6 px-6 py-2 text-gray-900 text-lg">Rekap Absensi</h3>
                         </div>
-                        <div id="content-lihat" class="block">
-                            <div class="m-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                                    <div class="flex flex-col gap-1.5">
-                                        <label for="kelas" class="text-sm font-medium text-gray-600">Kelas</label>
-                                        <select id="kelas" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-green-900 focus:border-green-900">
-                                            <option value="">Semua Kelas</option>
-                                        </select>
-                                    </div>
-                                    <div class="flex flex-col gap-1.5">
-                                        <label for="filter" class="text-sm font-medium text-gray-600">Periode</label>
-                                        <select id="filter" onchange="ubahFilter()" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-green-900 focus:border-green-900">
-                                            <option value="harian">Harian</option>
-                                            <option value="mingguan">Mingguan</option>
-                                            <option value="bulanan">Bulanan</option>
-                                            <option value="tahunan">Tahunan</option>
-                                        </select>
-                                    </div>
-                                    <div id="boxTanggal" class="flex flex-col gap-1.5">
-                                        <label for="tanggal" class="text-sm font-medium text-gray-600">Tanggal</label>
-                                        <input type="date" id="tanggal" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-green-900 focus:border-green-900">
-                                    </div>
-                                    <div id="boxBulan" class="hidden flex-col gap-1.5">
-                                        <label for="bulan" class="text-sm font-medium text-gray-600">Bulan</label>
-                                        <select id="bulan" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
-                                            <option value="1">Januari</option>
-                                            <option value="2">Februari</option>
-                                            <option value="3">Maret</option>
-                                            <option value="4">April</option>
-                                            <option value="5">Mei</option>
-                                            <option value="6">Juni</option>
-                                            <option value="7">Juli</option>
-                                            <option value="8">Agustus</option>
-                                            <option value="9">September</option>
-                                            <option value="10">Oktober</option>
-                                            <option value="11">November</option>
-                                            <option value="12">Desember</option>
-                                        </select>
-                                    </div>
-                                    <div id="boxTahun" class="hidden flex-col gap-1.5">
-                                        <label for="tahun" class="text-sm font-medium text-gray-600">Tahun</label>
-                                        <select id="tahun" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
-                                            <option value="2026">2026</option>
-                                            <option value="2025">2025</option>
-                                        </select>
-                                    </div>
-                                    <div class="flex flex-col justify-end">
-                                        <button type="button" onclick="loadAbsensi()" class="w-full flex items-center justify-center gap-2 rounded-lg bg-green-900 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 transition-colors shadow-sm">
-                                            <i class="ph ph-eye text-lg"></i> Tampilkan
-                                        </button>
-                                    </div>
+                        <div class="m-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                                <div class="flex flex-col gap-1.5">
+                                    <label for="kelas" class="text-sm font-medium text-gray-600">Kelas</label>
+                                    <select id="kelas" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-green-900 focus:border-green-900">
+                                        <option value="">Semua Kelas</option>
+                                    </select>
                                 </div>
-                            </div>
-                            <div id="hasilAbsensi" class="mt-4 mx-4 pb-6"></div>
-                        </div>
-                        <div id="content-download" class="m-3 hidden">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                                <div>
-                                    <label for="report-tahun-pelajaran" class="block text-sm font-medium mb-1">
-                                        Tahun Pelajaran
-                                    </label>
-                                    <input type="text" id="report-tahun-pelajaran" placeholder="Tahun Pelajaran" class="w-full border rounded-lg px-3 py-2">
+                                <div class="flex flex-col gap-1.5">
+                                    <label for="filter" class="text-sm font-medium text-gray-600">Periode</label>
+                                    <select id="filter" onchange="ubahFilter()" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-green-900 focus:border-green-900">
+                                        <option value="harian">Harian</option>
+                                        <option value="mingguan">Mingguan</option>
+                                        <option value="bulanan">Bulanan</option>
+                                        <option value="tahunan">Tahunan</option>
+                                    </select>
                                 </div>
-                                <div>
-                                    <label for="report-bulan" class="block text-sm font-medium mb-1">
-                                        Bulan
-                                    </label>
-                                    <select id="report-bulan" class="w-full border rounded-lg px-3 py-2">
-
-                                        <option value="">Pilih Bulan</option>
+                                <div id="boxTanggal" class="flex flex-col gap-1.5">
+                                    <label for="tanggal" class="text-sm font-medium text-gray-600">Tanggal</label>
+                                    <input type="date" id="tanggal" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-green-900 focus:border-green-900">
+                                </div>
+                                <div id="boxBulan" class="hidden flex-col gap-1.5">
+                                    <label for="bulan" class="text-sm font-medium text-gray-600">Bulan</label>
+                                    <select id="bulan" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
                                         <option value="1">Januari</option>
                                         <option value="2">Februari</option>
                                         <option value="3">Maret</option>
@@ -544,37 +489,25 @@
                                         <option value="10">Oktober</option>
                                         <option value="11">November</option>
                                         <option value="12">Desember</option>
-
                                     </select>
                                 </div>
-
-                                <div>
-                                    <label for="report-tahun" class="block text-sm font-medium mb-1">
-                                        Tahun
-                                    </label>
-                                    <input type="number" id="report-tahun" value="2026" min="2000" class="w-full border rounded-lg px-3 py-2">
-                                </div>
-
-                                <div>
-                                    <label for="report-kelas" class="block text-sm font-medium mb-1">
-                                        Kelas
-                                    </label>
-                                    <select id="report-kelas" class="w-full border rounded-lg px-3 py-2">
-
-                                        <option value="SEMUA">Memuat kelas...</option>
-
+                                <div id="boxTahun" class="hidden flex-col gap-1.5">
+                                    <label for="tahun" class="text-sm font-medium text-gray-600">Tahun</label>
+                                    <select id="tahun" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
+                                        <option value="2026">2026</option>
+                                        <option value="2025">2025</option>
                                     </select>
                                 </div>
-
-                                <div>
-                                    <label for="report-wali-kelas" class="block text-sm font-medium mb-1">
-                                        Wali Kelas
-                                    </label>
-                                    <input type="text" id="report-wali-kelas" placeholder="Nama wali kelas" class="w-full border rounded-lg px-3 py-2">
+                                <div class="flex flex-col justify-end">
+                                    <button type="button" onclick="loadAbsensi()" class="w-full flex items-center justify-center gap-2 rounded-lg bg-green-900 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 transition-colors shadow-sm">
+                                        <i class="ph ph-eye text-lg"></i> Tampilkan
+                                    </button>
                                 </div>
                             </div>
-                            <div class="mt-5 flex flex-wrap gap-3">
-
+                        </div>
+                        <div id="downloadRekap" class="hidden grid justify-center">
+                            <p class="mt-4 text-green-900 text-xs font-bold justify-center text-center">Fitur download hanya tersedia pada periode Bulanan.</p>
+                            <div class="mt-2 flex flex-wrap gap-3">
                                 <button type="button" onclick="downloadAttendanceReport('xlsx')" id="btn-report-excel" class="flex items-center bg-green-700 hover:bg-green-800 text-white px-4 rounded-lg text-sm font-semibold">
                                     <i class="ph ph-file-xls mr-1 text-3xl"></i>
                                     Download Excel
@@ -584,11 +517,14 @@
                                     Download PDF
                                 </button>
                             </div>
-                            <div id="report-loading" class="hidden flex gap-2 items-center mt-4 text-gray-600 text-sm">
+                            <div id="report-loading" class="hidden flex gap-2 items-center my-2 text-gray-600 text-sm justify-center">
                                 <div class="h-6 w-6 animate-spin rounded-full border-4 border-green-900 border-t-transparent mb-2"></div>
                                 <p class="text-green-900 text-xs font-bold">Sedang membuat laporan...</p>
                             </div>
                         </div>
+                        <div id="hasilAbsensi" class="mt-4 mx-4 pb-6">
+                        </div>
+                        
                     </div>
                 </div>
                 <!-- PANEL 6: kalender -->
@@ -694,7 +630,7 @@
                                 </div>
                                 <div class="space-y-6 sm:space-y-5">
                                     <div class="sm:grid sm:grid-cols-3 sm:gap-4 sm:items-start sm:border-t sm:border-gray-200 sm:pt-5">
-                                        <label for="tahunAjar" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Batas Jam Telat</label>
+                                        <label for="tahunAjar" class="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2">Tahun Pelajaran</label>
                                         <div class="mt-1 sm:mt-0 sm:col-span-2">
                                             <input type="text" placeholder="2026/2027" id="tahunAjar" class="block w-full max-w-lg rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-900 focus:ring-green-900">
                                         </div>
@@ -897,8 +833,8 @@
 
     <!-- Load Eksternal Javascript File -->
     
-    <script src="scan.js"></script>
     <script src="app.js"></script>
+    <script src="scan.js"></script>
     <script src="cal.js"></script>
 </body>
 </html>
