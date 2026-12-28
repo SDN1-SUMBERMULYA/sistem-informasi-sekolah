@@ -2,18 +2,7 @@
 // ===============================================
 // GLOBAL VARIABLES
 // ===============================================
-let TOKEN = null;
-let chartAbsensi = null;
-let chartJumlahSiswa = null;
-let dataSemuaSiswa = [];
-let sheetPengaturan = {};
-let jumlahTotalSiswa = 0;
-let dataSiswaGlobal = [];
-let halamanSaatIni = 1;
-let siswaPerHalaman = 10;
-const qrCache = {};
-// scan
-let html5QrCode = null;
+
 let scannerRunning = false;
 let scanLock = false;
 let audioContext;
@@ -194,6 +183,8 @@ async function onScanSuccess(decodedText) {
         tbody.insertAdjacentHTML("afterbegin", html);
 
     } catch (err) {
+        showToast('Terjadi Kesalahan Server.', 'error');
+        console.error('Terjadi Kesalahan Server.',err);
 
         // resultBox.insertAdjacentHTML("afterbegin", `
         //     <div class="bg-red-200 border border-red-300 rounded-xl  m-1 !my-0.5 py-1 px-4 flex justify-between items-center animate-[pulse_0.5s_ease-in-out]">
