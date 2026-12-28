@@ -1391,7 +1391,7 @@ async function downloadAttendanceReport(format) {
       }
       return "";
     }
-    const bulanDiPilih = parseInt(document.getElementById("report-bulan").value);
+    const bulanDiPilih = parseInt(document.getElementById("filter").value);
     const fixSemester = tentukanSemester(bulanDiPilih);
     const params = {
         tPelajaran: tahunPelajaran,
