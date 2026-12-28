@@ -1394,7 +1394,7 @@ async function downloadAttendanceReport(format) {
     const bulanDiPilih = parseInt(document.getElementById("filter").value);
     const fixSemester = tentukanSemester(bulanDiPilih);
     const params = {
-        tPelajaran: tahunPelajaran,
+        tahunPelajaran: tahunPelajaran,
         semester: fixSemester,
         bulan: document.getElementById("filter").value,
         tahun: document.getElementById("tahun").value,
