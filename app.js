@@ -4,6 +4,21 @@
  * Frontend Logic & REST API Wrapper
  * ===================================================================
  */
+// ===============================================
+// GLOBAL VARIABLES
+// ===============================================
+let TOKEN = null;
+let chartAbsensi = null;
+let chartJumlahSiswa = null;
+let dataSemuaSiswa = [];
+let sheetPengaturan = {};
+let jumlahTotalSiswa = 0;
+let dataSiswaGlobal = [];
+let halamanSaatIni = 1;
+let siswaPerHalaman = 10;
+let html5QrCode = null;
+let tahunPelajaran = null;
+const qrCache = {};
 
 // ===============================================
 // KONFIGURASI WEB APP URL 
@@ -311,35 +326,6 @@ function initTabs() {
     });
 }
 
-function switchTab(tab) {
-  const tabLihat = document.getElementById('tab-lihat');
-  const tabDownload = document.getElementById('tab-download');
-  const contentLihat = document.getElementById('content-lihat');
-  const contentDownload = document.getElementById('content-download');
-
-  const activeClasses = ['text-green-600', 'border-green-600'];
-  const inactiveClasses = ['text-gray-900', 'border-transparent', 'hover:text-green-700', 'hover:border-green-600'];
-
-  if (tab === 'lihat') {
-    contentLihat.classList.remove('hidden');
-    contentDownload.classList.add('hidden');
-
-    tabLihat.classList.add(...activeClasses);
-    tabLihat.classList.remove(...inactiveClasses);
-
-    tabDownload.classList.remove(...activeClasses);
-    tabDownload.classList.add(...inactiveClasses);
-  } else {
-    contentDownload.classList.remove('hidden');
-    contentLihat.classList.add('hidden');
-
-    tabDownload.classList.add(...activeClasses);
-    tabDownload.classList.remove(...inactiveClasses);
-
-    tabLihat.classList.remove(...activeClasses);
-    tabLihat.classList.add(...inactiveClasses);
-  }
-}
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('mobile-overlay');
@@ -577,7 +563,8 @@ async function bukaSetting() {
             document.getElementById('tnpsn').textContent = res.npsn || '-';
             document.getElementById('tkepalaSekolah').textContent = res.kepalaSekolah || '-';
             document.getElementById('tnip').textContent = res.nip || '-';
-            document.getElementById('ttahunAjar').textContent = res.tahunAjar || '-';
+            document.getElementById('ttahunAjar').textContent = 'Tahun Pelajaran '+res.tahunAjar || '';
+            tahunPelajaran = res.tahunAjar;
         } else {
             console.error("Gagal load Setting", res);
         }
@@ -1265,10 +1252,10 @@ function updateChartAbsensi(jumlahTotal, jumlahBelumAbsen) {
 // ===============================================
 function ubahFilter() {
     const filter = document.getElementById('filter').value;
-    ['boxTanggal', 'boxBulan', 'boxTahun'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['boxTanggal', 'boxBulan', 'boxTahun', 'downloadRekap'].forEach(id => document.getElementById(id).classList.add('hidden'));
 
     if (filter === 'harian' || filter === 'mingguan') document.getElementById('boxTanggal').classList.remove('hidden');
-    else if (filter === 'bulanan') { document.getElementById('boxBulan').classList.remove('hidden'); document.getElementById('boxTahun').classList.remove('hidden'); }
+    else if (filter === 'bulanan') { document.getElementById('boxBulan').classList.remove('hidden'); document.getElementById('boxTahun').classList.remove('hidden'); document.getElementById('downloadRekap').classList.remove('hidden'); }
     else if (filter === 'tahunan') document.getElementById('boxTahun').classList.remove('hidden');
 }
 
@@ -1407,48 +1394,14 @@ async function downloadAttendanceReport(format) {
     const bulanDiPilih = parseInt(document.getElementById("report-bulan").value);
     const fixSemester = tentukanSemester(bulanDiPilih);
     const params = {
-
-        tahunPelajaran: document.getElementById(
-            "report-tahun-pelajaran"
-        ).value.trim(),
-
+        tPelajaran: tahunPelajaran,
         semester: fixSemester,
-
-        bulan: document.getElementById(
-            "report-bulan"
-        ).value,
-
-        tahun: document.getElementById(
-            "report-tahun"
-        ).value,
-
-        kelas: document.getElementById(
-            "report-kelas"
-        ).value,
-
-        waliKelas: document.getElementById(
-            "report-wali-kelas"
-        ).value.trim(),
-
+        bulan: document.getElementById("filter").value,
+        tahun: document.getElementById("tahun").value,
+        kelas: document.getElementById("kelas").value,
+        waliKelas: '-',
         format: format
-
     };
-
-    // Validasi
-    if (!params.tahunPelajaran) {
-        showToast("Tahun pelajaran wajib diisi.", "error");
-        return;
-    }
-
-    if (!params.bulan || !params.tahun) {
-        showToast("Lengkapi semester, bulan, dan tahun.", "error");
-        return;
-    }
-
-    if (!params.waliKelas) {
-        showToast("Nama wali kelas wajib diisi.", "error");
-        return;
-    }
 
     try {
 
