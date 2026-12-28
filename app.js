@@ -592,7 +592,7 @@ async function simpanSetting() {
         npsn: document.getElementById('npsn').value.trim(),
         kepalaSekolah: document.getElementById('kepalaSekolah').value.trim(),
         nip: document.getElementById('nip').value.trim(),
-        batasTelat: document.getElementById('batasTelat').value.trim()
+        batasTelat: document.getElementById('batasTelat').value.trim(),
         tahunAjar: document.getElementById('tahunAjar').value.trim()
     };
 
