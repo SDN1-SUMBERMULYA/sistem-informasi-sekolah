@@ -1107,7 +1107,12 @@ async function loadDaftarKelas() {
             if (!select) return;
             select.innerHTML = "";
             const optionSemua = document.createElement("option");
-            optionSemua.value = "";
+            if (id===4) {
+                optionSemua.value = "admin";
+            } else {
+                optionSemua.value = "";
+            }
+            
             optionSemua.textContent = "Semua Kelas";
             optionSemua.selected = true;
             select.appendChild(optionSemua);
