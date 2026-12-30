@@ -24,7 +24,8 @@ const qrCache = {};
 // KONFIGURASI WEB APP URL 
 // ===============================================
 // WAJIB GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQHq9Gw2aUajk2s9yhEQ8P7tlUAFxP7MmT4gIWkRNEJUC17t67Ot3aqVyHaY5J_6Zeeg/exec'; 
+// const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQHq9Gw2aUajk2s9yhEQ8P7tlUAFxP7MmT4gIWkRNEJUC17t67Ot3aqVyHaY5J_6Zeeg/exec'; 
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyk9jr-epemnPwYFJ9R1erJmyQgoCush-reXFyptZpX/dev'; 
 const SCAN_PAGE_URL = 'https://sdn1-sumbermulya.github.io/absen.html';
 
 const capitalizeWords = (text) => String(text || '').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
