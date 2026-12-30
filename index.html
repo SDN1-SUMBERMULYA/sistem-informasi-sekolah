@@ -121,6 +121,9 @@
                     <button role="tab" aria-selected="false" aria-controls="panel-kalender" id="tab-kalender" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors text-green-100 hover:bg-green-800 border-l-4 border-transparent">
                         <i class="ph ph-calendar-dots text-xl mr-3"></i>Kalender
                     </button>
+                    <button role="tab" aria-selected="false" aria-controls="panel-kalender" id="tab-kalender" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors text-green-100 hover:bg-green-800 border-l-4 border-transparent">
+                        <i class="ph ph-users text-xl mr-3"></i>Guru
+                    </button>
                     <button role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" class="tab-btn w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-colors text-green-100 hover:bg-green-800 border-l-4 border-transparent">
                         <i class="ph ph-gear text-xl mr-3"></i>Pengaturan
                     </button>
@@ -584,7 +587,46 @@
                         </div>
                     </div>
                 </div>
-                <!-- PANEL 7: PENGATURAN -->
+                <!-- PANEL 7: Guru -->
+                <div id="panel-guru" role="tabpanel" class="tab-panel hidden fade-in">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-1 mb-8">
+                        <div class="sm:col-span-2">
+                            <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
+                                <div class="bg-green-800 px-6 py-2">
+                                    <h2 class="text-lg font-bold text-white">Informasi Sekolah</h2>
+                                    <p id="ttahunAjar" class="text-sm text-green-100">Data profil sekolah</p>
+                                </div>
+                                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 m-3">
+                                    <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden">
+                                        <div class="px-6 py-5 border-b border-gray-200">
+                                            <h3 class="text-lg leading-6 font-medium text-gray-900">Jumlah Siswa Per Kelas</h3>
+                                        </div>
+                                        <table id="dataGuru" class="min-w-full divide-y divide-gray-300">
+                                            <thead class="bg-green-800 text-white">
+                                                <tr class="h-10">
+                                                    <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">NO</th>
+                                                    <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Nama Lengkap</th>
+                                                    <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Role</th>
+                                                    <th scope="col" class="px-4 py-2 text-left text-sm font-semibold">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="guruTableBody" class="divide-y divide-gray-200 bg-white"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden">
+                                        <div class="px-6 py-5 border-b border-gray-200">
+                                            <h3 class="text-lg leading-6 font-medium text-gray-900">Absensi Hari Ini</h3>
+                                        </div>
+                                        <div class="sm:!w-[250px] sm:!h-[250px] mx-auto my-2">
+                                            <canvas id="chartAbsensi"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- PANEL 8: PENGATURAN -->
                 <div id="panel-settings" role="tabpanel" class="tab-panel hidden fade-in">
                     <div class="mb-6">
                         <h1 class="text-xl font-semibold text-gray-900">Pengaturan Sistem</h1>
