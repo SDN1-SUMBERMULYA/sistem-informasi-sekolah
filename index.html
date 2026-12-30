@@ -592,8 +592,12 @@
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-1 mb-8">
                         <div class="sm:col-span-2">
                             <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
-                                <div class="bg-green-800 px-6 py-2">
+                                <div class="bg-green-800 flex items-center justify-between px-6 py-2">
                                     <h2 class="text-lg font-bold text-white">Data Guru dan Pengguna</h2>
+                                    <button onclick="editGuru()" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-green-800 bg-green-50 hover:bg-green-100 rounded-lg">
+                                        <i class="ph ph-plus"></i>
+                                        Tambah Pengguna
+                                    </button>
                                 </div>
                                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 m-3">
                                     <div id="tguru" class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden col-span-full">
