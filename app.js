@@ -687,9 +687,14 @@ async function editGuru(id) {
             const data = res.data;
             document.getElementById('userid').value = data.id || '';
             document.getElementById('userlogin').value = data.username || '';
-            document.getElementById('userpass').value = data.password || '';
+            // document.getElementById('userpass').value = data.password || '';
             document.getElementById('usernama').value = data.nama || '';
             document.getElementById('role-kelas').value = data.role || '';
+
+            document.getElementById('tguru').classList.remove('col-span-full');
+            document.getElementById('fguru').classList.remove('hidden');
+            document.getElementById('not').classList.remove('hidden');
+            document.getElementById('simpanGuru').textContent = 'Update';
             
         } else {
             console.error("Gagal load pengguna. ", res);
