@@ -681,26 +681,39 @@ async function loadGuru() {
 }
 
 async function editGuru(id) {
-    try {
-        const res = await fetchAPI('editGuru', { token: TOKEN, id: id });
-        if (res.success) {
-            const data = res.data;
-            document.getElementById('userid').value = data.id || '';
-            document.getElementById('userlogin').value = data.username || '';
-            // document.getElementById('userpass').value = data.password || '';
-            document.getElementById('usernama').value = data.nama || '';
-            document.getElementById('role-kelas').value = data.role || '';
+    if (!id) {
+        document.getElementById('userid').value = '';
+        document.getElementById('userlogin').value = '';
+        document.getElementById('userpass').value = '';
+        document.getElementById('usernama').value = '';
+        document.getElementById('role-kelas').value = '';
 
-            document.getElementById('tguru').classList.remove('col-span-full');
-            document.getElementById('fguru').classList.remove('hidden');
-            document.getElementById('not').classList.remove('hidden');
-            document.getElementById('simpanGuru').textContent = 'Update';
-            
-        } else {
-            console.error("Gagal load pengguna. ", res);
+        document.getElementById('tguru').classList.remove('col-span-full');
+        document.getElementById('fguru').classList.remove('hidden');
+        document.getElementById('not').classList.add('hidden');
+        document.getElementById('simpanGuru').textContent = 'Simpan';
+    } else {
+        try {
+            const res = await fetchAPI('editGuru', { token: TOKEN, id: id });
+            if (res.success) {
+                const data = res.data;
+                document.getElementById('userid').value = data.id || '';
+                document.getElementById('userlogin').value = data.username || '';
+                // document.getElementById('userpass').value = data.password || '';
+                document.getElementById('usernama').value = data.nama || '';
+                document.getElementById('role-kelas').value = data.role || '';
+
+                document.getElementById('tguru').classList.remove('col-span-full');
+                document.getElementById('fguru').classList.remove('hidden');
+                document.getElementById('not').classList.remove('hidden');
+                document.getElementById('simpanGuru').textContent = 'Update';
+                
+            } else {
+                console.error("Gagal load pengguna. ", res);
+            }
+        } catch (err) {
+            console.error("Kesalahan server. ", err);
         }
-    } catch (err) {
-        console.error("Kesalahan server. ", err);
     }
 }
 
@@ -1107,7 +1120,7 @@ async function loadDaftarKelas() {
             if (!select) return;
             select.innerHTML = "";
             const optionSemua = document.createElement("option");
-            if (id===4) {
+            if (id==="role-kelas") {
                 optionSemua.value = "admin";
             } else {
                 optionSemua.value = "";
