@@ -608,6 +608,76 @@ async function simpanSetting() {
     btn.disabled = false;
 }
 
+
+async function loadGuru() {
+    const tbody = document.getElementById('guruTableBody');
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="4" class="text-center py-4">
+                Memuat data guru...
+            </td>
+        </tr>
+    `;
+
+    try {
+        const res = await fetchAPI('getGuru', {token: TOKEN});
+
+        if (!res.success) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-red-500">
+                        ${res.message || 'Gagal mengambil data guru.'}
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        const guru = res.data || [];
+
+        if (res.jumlah < 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-gray-500">
+                        Belum ada data guru.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = guru.map((item, index) => `
+            <tr class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm text-gray-700 border-r border-gray-100 font-medium">${index + 1}</td>
+                <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.nama || '-')}</td>
+                <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.role || '-')}</td>
+                <td class="px-4 py-3 text-sm">
+                    <button onclick="loadGuru('${escapeHTML(item.id)}')"
+                        class="text-blue-600 hover:text-blue-800">
+                        Edit
+                    </button>
+                    <button onclick="loadGuru('${escapeHTML(item.id)}')"
+                        class="text-red-600 hover:text-red-800 ml-2">
+                        Hapus
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+
+    } catch (err) {
+        console.error("Terjadi Kesalahan server:", err);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center py-4 text-red-500">
+                    Terjadi kesalahan koneksi server.
+                </td>
+            </tr>
+        `;
+    }
+}
+
 // ===============================================
 // DATA SISWA LOGIC
 // ===============================================
@@ -1396,7 +1466,7 @@ async function downloadAttendanceReport(format) {
     const params = {
         tahunPelajaran: tahunPelajaran,
         semester: fixSemester,
-        bulan: document.getElementById("bulan").value,
+        bulan: bulanDiPilih,
         tahun: document.getElementById("tahun").value,
         kelas: document.getElementById("kelas").value,
         waliKelas: '-',
