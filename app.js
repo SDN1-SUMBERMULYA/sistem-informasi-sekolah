@@ -164,6 +164,7 @@ function showApp(nama, role) {
         loadSiswaBelumAbsen();
         loadSiswaAbsen();
     });
+    loadGuru();
     bukaSetting();
     loadJumlahStatus();
     cekStatusHariLibur(new Date().toISOString().split('T')[0]);
@@ -649,17 +650,17 @@ async function loadGuru() {
         }
 
         tbody.innerHTML = guru.map((item, index) => `
-            <tr class="border-b hover:bg-gray-50">
+            <tr class="border-b hover:bg-gray-100">
                 <td class="px-4 py-3 text-sm text-gray-700 border-r border-gray-100 font-medium">${index + 1}</td>
                 <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.nama || '-')}</td>
                 <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.role || '-')}</td>
                 <td class="px-4 py-3 text-sm">
-                    <button onclick="loadGuru('${escapeHTML(item.id)}')"
-                        class="text-blue-600 hover:text-blue-800">
+                    <button onclick="editGuru('${escapeHTML(item.id)}')"
+                        class="border border-blue-600 p-1 rounded text-blue-600 hover:text-blue-800 hover:border-blue-800">
                         Edit
                     </button>
                     <button onclick="loadGuru('${escapeHTML(item.id)}')"
-                        class="text-red-600 hover:text-red-800 ml-2">
+                        class="border border-red-600 p-1 rounded text-red-600 hover:text-red-800 hover:border-red-800 ml-2">
                         Hapus
                     </button>
                 </td>
@@ -676,6 +677,25 @@ async function loadGuru() {
                 </td>
             </tr>
         `;
+    }
+}
+
+async function editGuru(id) {
+    try {
+        const res = await fetchAPI('editGuru', { token: TOKEN, id: id });
+        if (res.success) {
+            const data = res.data;
+            document.getElementById('userid').value = data.id || '';
+            document.getElementById('userlogin').value = data.username || '';
+            document.getElementById('userpass').value = data.password || '';
+            document.getElementById('usernama').value = data.nama || '';
+            document.getElementById('role-kelas').value = data.role || '';
+            
+        } else {
+            console.error("Gagal load pengguna. ", res);
+        }
+    } catch (err) {
+        console.error("Kesalahan server. ", err);
     }
 }
 
@@ -1074,7 +1094,7 @@ async function downloadKartuPDF(e) {
 
 async function loadDaftarKelas() {
     try {  
-        const selectIds = ["filter-kelas","filterManual","kelas","report-kelas"];
+        const selectIds = ["filter-kelas","filterManual","kelas","report-kelas","role-kelas"];
         const res = await fetchAPI('getDaftarKelas', {});
         if (!res.success) return;
         selectIds.forEach(function(id) {
