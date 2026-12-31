@@ -689,9 +689,6 @@ function resetInput(){
 }
 
 async function editGuru(id, btn) {
-    const originalHTML = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Memuat...`;
     if (!id) {
         resetInput();
         document.getElementById('tguru').classList.remove('col-span-full');
@@ -699,6 +696,9 @@ async function editGuru(id, btn) {
         document.getElementById('not').classList.add('hidden');
         document.getElementById('simpanGuru').textContent = 'Simpan';
     } else {
+        const originalHTML = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<i class="ph ph-spinner-gap animate-spin"></i> Edit`;
         try {
             const res = await fetchAPI('editGuru', { token: TOKEN, id: id });
             if (res.success) {
