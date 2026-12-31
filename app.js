@@ -680,14 +680,16 @@ async function loadGuru() {
     }
 }
 
+function resetInput(){
+    document.getElementById('userid').value = '';
+    document.getElementById('userlogin').value = '';
+    document.getElementById('userpass').value = '';
+    document.getElementById('usernama').value = '';
+    document.getElementById('role-kelas').value = '';
+}
 async function editGuru(id) {
     if (!id) {
-        document.getElementById('userid').value = '';
-        document.getElementById('userlogin').value = '';
-        document.getElementById('userpass').value = '';
-        document.getElementById('usernama').value = '';
-        document.getElementById('role-kelas').value = '';
-
+        resetInput();
         document.getElementById('tguru').classList.remove('col-span-full');
         document.getElementById('fguru').classList.remove('hidden');
         document.getElementById('not').classList.add('hidden');
@@ -717,6 +719,73 @@ async function editGuru(id) {
     }
 }
 
+async function aksiGuru() {
+
+    const id = document.getElementById("userid").value.trim();
+    const nama = document.getElementById("usernama").value.trim();
+    const username = document.getElementById("userlogin").value.trim();
+    const password = document.getElementById("userpass").value.trim();
+    const role = document.getElementById("role-kelas").value.trim();
+
+    if (!role) {
+        showToast("Wali kelas masih kosong.", "error");
+        return;
+    }
+
+    if (!username || !nama) {
+        showToast("Username dan Nama Lengkap harus diisi.", "error");
+        return;
+    }
+
+    const btn = document.getElementById("simpanGuru");
+
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+
+    const payload = [];
+    if (!id) { // tambah
+        payload = {
+            username: username,
+            password: password,
+            nama: nama,
+            role: role
+        };  
+    } else { //edit
+        if (!password) {
+            payload = {
+                id: id,
+                username: username,
+                nama: nama,
+                role: role
+            };
+        } else { // ubah password
+            payload = {
+                id: id,
+                username: username,
+                password: password,
+                nama: nama,
+                role: role
+            };
+        }
+    } 
+
+    try {
+        const res = await fetchAPI('saveGuru', {token: TOKEN, data: payload});
+        if (!res || !res.success) {
+            showToast(res ? res.message : "Gagal menyimpan data pengguna.", "error");
+            console.error("Terjadi Kesalahan.", res ? res.message : "Gagal menyimpan data pengguna.");
+            return;
+        }
+        resetInput();
+
+    } catch (err) {
+        showToast(err.message || "Terjadi kesalahan server.", "error");
+        console.error("Terjadi Kesalahan server.", err.message || "Terjadi kesalahan server.");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan";
+    }
+}
 // ===============================================
 // DATA SISWA LOGIC
 // ===============================================
