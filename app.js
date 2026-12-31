@@ -654,14 +654,14 @@ async function loadGuru() {
                 <td class="px-4 py-3 text-sm text-gray-700 border-r border-gray-100 font-medium">${index + 1}</td>
                 <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.nama || '-')}</td>
                 <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.role || '-')}</td>
-                <td class="px-4 py-3 text-sm">
-                    <button onclick="editGuru('${escapeHTML(item.id)}')"
-                        class="border border-blue-600 p-1 rounded text-blue-600 hover:text-blue-800 hover:border-blue-800">
-                        Edit
+                <td class="px-4 py-3 text-sm flex gap-1">
+                    <button onclick="editGuru('${escapeHTML(item.id)}', this)"
+                        class="border border-blue-600 flex gap-1 hover:border-blue-800 hover:text-blue-800 items-center p-1 rounded text-blue-600">
+                        <i class="ph ph-pen text-sm"></i> Edit
                     </button>
                     <button onclick="loadGuru('${escapeHTML(item.id)}')"
-                        class="border border-red-600 p-1 rounded text-red-600 hover:text-red-800 hover:border-red-800 ml-2">
-                        Hapus
+                        class="border border-red-600 flex gap-1 items-center p-1 rounded text-red-600 hover:text-red-800 hover:border-red-800 ml-2">
+                        <i class="ph ph-trash text-sm"></i>Hapus
                     </button>
                 </td>
             </tr>
@@ -687,7 +687,11 @@ function resetInput(){
     document.getElementById('usernama').value = '';
     document.getElementById('role-kelas').value = '';
 }
-async function editGuru(id) {
+
+async function editGuru(id, btn) {
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Memuat...`;
     if (!id) {
         resetInput();
         document.getElementById('tguru').classList.remove('col-span-full');
@@ -699,11 +703,12 @@ async function editGuru(id) {
             const res = await fetchAPI('editGuru', { token: TOKEN, id: id });
             if (res.success) {
                 const data = res.data;
+                const role = data.role.replace(/wali kelas\s+/i, '');
                 document.getElementById('userid').value = data.id || '';
                 document.getElementById('userlogin').value = data.username || '';
                 // document.getElementById('userpass').value = data.password || '';
                 document.getElementById('usernama').value = data.nama || '';
-                document.getElementById('role-kelas').value = data.role || '';
+                document.getElementById('role-kelas').value = role || '';
 
                 document.getElementById('tguru').classList.remove('col-span-full');
                 document.getElementById('fguru').classList.remove('hidden');
@@ -715,12 +720,13 @@ async function editGuru(id) {
             }
         } catch (err) {
             console.error("Kesalahan server. ", err);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
         }
     }
 }
-
-async function aksiGuru() {
-
+document.getElementById('simpanGuru').addEventListener('click', async function() {
     const id = document.getElementById("userid").value.trim();
     const nama = document.getElementById("usernama").value.trim();
     const username = document.getElementById("userlogin").value.trim();
@@ -737,7 +743,8 @@ async function aksiGuru() {
         return;
     }
 
-    const btn = document.getElementById("simpanGuru");
+    const btn = this;
+    const oribtn = btn.textContent;
 
     btn.disabled = true;
     btn.textContent = "Menyimpan...";
@@ -772,15 +779,18 @@ async function aksiGuru() {
             return;
         }
         resetInput();
+        loadGuru();
+        document.getElementById('tguru').classList.add('col-span-full');
+        document.getElementById('fguru').classList.add('hidden');
 
     } catch (err) {
         showToast(err.message || "Terjadi kesalahan server.", "error");
         console.error("Terjadi Kesalahan server.", err.message || "Terjadi kesalahan server.");
     } finally {
         btn.disabled = false;
-        btn.textContent = "Simpan";
+        btn.textContent = oribtn;
     }
-}
+});
 // ===============================================
 // DATA SISWA LOGIC
 // ===============================================
