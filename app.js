@@ -165,6 +165,7 @@ function showApp(nama, role) {
         loadSiswaAbsen();
     });
     loadGuru();
+    loadHolidayData();
     bukaSetting();
     loadJumlahStatus();
     cekStatusHariLibur(new Date().toISOString().split('T')[0]);
@@ -695,12 +696,13 @@ async function editGuru(id, btn) {
         document.getElementById('fguru').classList.remove('hidden');
         document.getElementById('not').classList.add('hidden');
         document.getElementById('simpanGuru').textContent = 'Simpan';
+        document.getElementById('ket').textContent = 'Tambah Guru dan Pengguna';
     } else {
         const originalHTML = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = `<i class="ph ph-spinner-gap animate-spin"></i> Edit`;
         try {
-            const res = await fetchAPI('editGuru', { token: TOKEN, id: id });
+            const res = await fetchAPI('getGuru', { token: TOKEN, id: id });
             if (res.success) {
                 const data = res.data;
                 const role = data.role.replace(/wali kelas\s+/i, '');
@@ -714,6 +716,7 @@ async function editGuru(id, btn) {
                 document.getElementById('fguru').classList.remove('hidden');
                 document.getElementById('not').classList.remove('hidden');
                 document.getElementById('simpanGuru').textContent = 'Update';
+                document.getElementById('ket').textContent = 'Edit Guru dan Pengguna';
                 
             } else {
                 console.error("Gagal load pengguna. ", res);
