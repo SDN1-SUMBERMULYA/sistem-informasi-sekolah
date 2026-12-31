@@ -703,14 +703,16 @@ async function editGuru(id, btn) {
         btn.innerHTML = `<i class="ph ph-spinner-gap animate-spin"></i> Edit`;
         try {
             const res = await fetchAPI('getGuru', { token: TOKEN, id: id });
+            console.log('Data:', res.data);
+console.log('Role:', res.data?.role);
             if (res.success) {
                 const data = res.data;
-                const role = String(data.role || '').replace(/wali kelas\s+/i, '').trim();
+                // const role = data.role.replace(/wali kelas\s+/i, '');
                 document.getElementById('userid').value = data.id || '';
                 document.getElementById('userlogin').value = data.username || '';
                 // document.getElementById('userpass').value = data.password || '';
                 document.getElementById('usernama').value = data.nama || '';
-                document.getElementById('role-kelas').value = role || '';
+                // document.getElementById('role-kelas').value = role || '';
 
                 document.getElementById('tguru').classList.remove('col-span-full');
                 document.getElementById('fguru').classList.remove('hidden');
