@@ -742,32 +742,27 @@ async function aksiGuru() {
     btn.disabled = true;
     btn.textContent = "Menyimpan...";
 
-    const payload = [];
-    if (!id) { // tambah
+    let payload = {};
+    if (!id) {// Tambah guru
         payload = {
             username: username,
             password: password,
             nama: nama,
             role: role
-        };  
-    } else { //edit
-        if (!password) {
-            payload = {
-                id: id,
-                username: username,
-                nama: nama,
-                role: role
-            };
-        } else { // ubah password
-            payload = {
-                id: id,
-                username: username,
-                password: password,
-                nama: nama,
-                role: role
-            };
+        };
+
+    } else {// Edit guru
+        payload = {
+            id: id,
+            username: username,
+            nama: nama,
+            role: role
+        };
+        // Jika password diisi, ikut diperbarui
+        if (password) {
+            payload.password = password;
         }
-    } 
+    }
 
     try {
         const res = await fetchAPI('saveGuru', {token: TOKEN, data: payload});
