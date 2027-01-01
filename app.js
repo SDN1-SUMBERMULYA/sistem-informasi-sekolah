@@ -162,7 +162,7 @@ function showLoginScreen() {
 }
 
 function showApp(nama, role) {
-    const kelas = USR_ROLE !== 'admin' ? String(role || '').replace(/wali kelas\s+/i, '').trim() ? '';
+    const kelas = USR_ROLE !== 'admin' ? String(role || '').replace(/wali kelas\s+/i, '').trim() : '';
     // Jalankan pengambilan data inti berurutan
     getSemuaSiswa(kelas, () => {
         loadDaftarKelas();
