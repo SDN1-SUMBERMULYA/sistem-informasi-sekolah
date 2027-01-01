@@ -21,7 +21,9 @@ let siswaPerHalaman = 10;
 let html5QrCode = null;
 let tahunPelajaran = null;
 const qrCache = {};
-const KELAS = USR_ROLE !== 'admin' ? String(USR_ROLE || '').replace(/wali kelas\s+/i, '').trim() : '';
+const KELAS = String(USR_ROLE || '').trim().toLowerCase() === 'admin'
+    ? ''
+    : String(USR_ROLE || '').replace(/wali kelas\s+/i, '').trim();
 
 // ===============================================
 // KONFIGURASI WEB APP URL 
