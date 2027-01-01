@@ -8,6 +8,8 @@
 // GLOBAL VARIABLES
 // ===============================================
 let TOKEN = null;
+let USR_NAME = null;
+let USR_ROLE = null;
 let chartAbsensi = null;
 let chartJumlahSiswa = null;
 let dataSemuaSiswa = [];
@@ -84,7 +86,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             const res = await fetchAPI('checkSession', { token: savedToken });
             if (res.success) {
                 TOKEN = savedToken;
-                showApp(res.nama, res.role);
+                USR_NAME = res.nama;
+                USR_ROLE = res.role;
+                showApp(USR_NAME, USR_ROLE);
             } else {
                 sessionStorage.removeItem('loginToken');
                 sessionStorage.removeItem('activeTab');
@@ -214,8 +218,10 @@ async function handleLogin() {
         const res = await fetchAPI('login', { username, password });
         if (res.success) {
             TOKEN = res.token;
+            USR_ROLE = res.role;
+            USR_NAME = res.nama;
             sessionStorage.setItem('loginToken', TOKEN);
-            showApp(res.nama, res.role);
+            showApp(USR_NAME, USR_ROLE);
             btnText.textContent = 'Login Berhasil';
             btnIcon.className = 'ph ph-check-circle text-lg mr-3';
         } else {
@@ -276,6 +282,8 @@ async function executeLogout() {
     sessionStorage.removeItem('loginToken');
     sessionStorage.removeItem('activeTab');
     TOKEN = null;
+    USR_NAME = null;
+    USR_ROLE = null;
         
     if (html5QrCode) {
         html5QrCode.stop().catch(() => {});
@@ -1218,7 +1226,7 @@ async function loadDaftarKelas() {
         }
 
         // Identifikasi role pengguna
-        const isAdmin = USER.role.toLowerCase() === "admin";
+        const isAdmin = USR_ROLE.toLowerCase() === "admin";
 
         selectIds.forEach(function(id) {
             const select = document.getElementById(id);
