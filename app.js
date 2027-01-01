@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 TOKEN = savedToken;
                 USR_NAME = res.nama;
                 USR_ROLE = res.role;
-                KELAS = KELAS = String(res.role || '').trim().toLowerCase() === 'admin'
+                KELAS = String(res.role || '').trim().toLowerCase() === 'admin'
                 ? ''
                 : String(res.role || '').replace(/wali kelas\s+/i, '').trim();
                 showApp(USR_NAME, USR_ROLE);
