@@ -656,7 +656,7 @@ async function loadGuru() {
                 <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.nama || '-')}</td>
                 <td class="px-4 py-3 border-r border-gray-100">${escapeHTML(item.role || '-')}</td>
                 <td class="px-4 py-3 text-sm flex gap-1">
-                    <button onclick="editGuru('${escapeHTML(item.id)}', this)"
+                    <button onclick="getGuru('${escapeHTML(item.id)}', this)"
                         class="border border-blue-600 flex gap-1 hover:border-blue-800 hover:text-blue-800 items-center p-1 rounded text-blue-600">
                         <i class="ph ph-pen text-sm"></i> Edit
                     </button>
@@ -689,7 +689,7 @@ function resetInput(){
     document.getElementById('role-kelas').value = '';
 }
 
-async function editGuru(id, btn) {
+async function getGuru(id, btn) {
     if (!id) {
         resetInput();
         document.getElementById('tguru').classList.remove('col-span-full');
@@ -700,12 +700,9 @@ async function editGuru(id, btn) {
     } else {
         const originalHTML = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = `<i class="ph ph-spinner-gap animate-spin"></i> Edit`;
+        btn.innerHTML = `<i class="ph ph-spinner-gap ph-bold animate-spin"></i> Edit`;
         try {
             const res = await fetchAPI('getGuru', { token: TOKEN, id: id });
-            console.log(res.data);
-            console.log('resize',res.data.username);
-            console.log('length',res.data.length);
             if (res.success) {
                 const data = res.data;
                 const role = String(data.role || '').replace(/wali kelas\s+/i, '').trim();
@@ -750,10 +747,10 @@ document.getElementById('simpanGuru').addEventListener('click', async function()
     }
 
     const btn = this;
-    const oribtn = btn.textContent;
+    const oribtn = btn.innerHTML;
 
     btn.disabled = true;
-    btn.textContent = "Menyimpan...";
+    btn.innerHTML = `<i class="ph ph-spinner-gap ph-bold animate-spin"></i> Menyimpan...`;
 
     let payload = {};
     if (!id) {// Tambah guru
@@ -788,13 +785,14 @@ document.getElementById('simpanGuru').addEventListener('click', async function()
         loadGuru();
         document.getElementById('tguru').classList.add('col-span-full');
         document.getElementById('fguru').classList.add('hidden');
+        showToast("Data Pengguna Berhasil disimpan.", "success");
 
     } catch (err) {
         showToast(err.message || "Terjadi kesalahan server.", "error");
         console.error("Terjadi Kesalahan server.", err.message || "Terjadi kesalahan server.");
     } finally {
         btn.disabled = false;
-        btn.textContent = oribtn;
+        btn.innerHTML = oribtn;
     }
 });
 // ===============================================
