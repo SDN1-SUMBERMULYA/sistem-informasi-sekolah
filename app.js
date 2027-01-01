@@ -21,6 +21,7 @@ let siswaPerHalaman = 10;
 let html5QrCode = null;
 let tahunPelajaran = null;
 const qrCache = {};
+const KELAS = USR_ROLE !== 'admin' ? String(USR_ROLE || '').replace(/wali kelas\s+/i, '').trim() : '';
 
 // ===============================================
 // KONFIGURASI WEB APP URL 
@@ -162,11 +163,10 @@ function showLoginScreen() {
 }
 
 function showApp(nama, role) {
-    const kelas = USR_ROLE !== 'admin' ? String(role || '').replace(/wali kelas\s+/i, '').trim() : '';
     // Jalankan pengambilan data inti berurutan
-    getSemuaSiswa(kelas, () => {
+    getSemuaSiswa(KELAS, () => {
         loadDaftarKelas();
-        loadSiswaBelumAbsen();
+        loadSiswaBelumAbsen(KELAS);
         loadSiswaAbsen();
     });
     loadGuru();
@@ -478,9 +478,9 @@ function closeAlert() {
 }
 
   // ------------------- KEHADIRAN MANUAL (Sakit/Izin/Alfa) -------------------
-  async function loadSiswaBelumAbsen() {
+  async function loadSiswaBelumAbsen(kls) {
     try {
-        const kelas = document.getElementById('filterManual').value;
+        const kelas = kls || document.getElementById('filterManual').value;
         const tanggal = document.getElementById('manual-tanggal').value;
         const res = await fetchAPI('getSiswaBelumAbsen', { token: TOKEN, tanggal: tanggal, kelas: kelas });
         if (res.success) {
@@ -1283,7 +1283,7 @@ async function simpanStatusManual(siswaId, tanggal, btn) {
         const res = await fetchAPI('setStatusManual', {token:TOKEN, siswaId:siswaId, tanggal:tanggal, status:status});
         if (res.success) {
           showToast('Data Tersimpan!', 'success');
-          loadSiswaBelumAbsen(); // refresh daftar (siswa yang sudah disimpan akan hilang dari daftar)
+          loadSiswaBelumAbsen(KELAS); // refresh daftar (siswa yang sudah disimpan akan hilang dari daftar)
         } else {
           showToast(res.message, 'error');
         }
@@ -1317,14 +1317,14 @@ async function konfirmasiAlfaMassal() {
             if (res.success) {
                 btnAlfa.innerHTML = oribtn;
                 showToast(res.jumlah + ' Siswa ditandai Alfa.', 'success');
-                loadSiswaBelumAbsen(); // refresh daftar (siswa yang sudah disimpan akan hilang dari daftar)
+                loadSiswaBelumAbsen(KELAS); // refresh daftar (siswa yang sudah disimpan akan hilang dari daftar)
             } else {
                 btnAlfa.innerHTML = oribtn;
                 showToast('Terjadi kesalahan : ' + res.message, 'error');
             }
         } catch (err) {
             btnAlfa.innerHTML = oribtn;
-            loadSiswaBelumAbsen();
+            loadSiswaBelumAbsen(KELAS);
             console.error("Error tandai AlfaMassal", err);
         }
       },
