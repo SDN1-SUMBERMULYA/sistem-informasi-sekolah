@@ -703,6 +703,9 @@ async function editGuru(id, btn) {
         btn.innerHTML = `<i class="ph ph-spinner-gap animate-spin"></i> Edit`;
         try {
             const res = await fetchAPI('getGuru', { token: TOKEN, id: id });
+            console.log(res.data);
+            console.log('resize',res.data.username);
+            console.log('length',res.data.length);
             if (res.success) {
                 const data = res.data;
                 const role = String(data.role || '').replace(/wali kelas\s+/i, '').trim();
