@@ -421,23 +421,40 @@ function showAlert({
     if (showCancel) cancelBtn.classList.remove("hidden");
     else cancelBtn.classList.add("hidden");
 
+    // Fungsi tombol OK
     okBtn.onclick = function () {
         closeAlert();
         if (typeof onOk === "function") onOk();
     };
 
+    // Fungsi tombol Cancel
     cancelBtn.onclick = function () {
         closeAlert();
         if (typeof onCancel === "function") onCancel();
     };
 
+    // Aktifkan Enter
+    modal.onkeydown = function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            okBtn.click();
+        }
+
+        if (e.key === "Escape" && showCancel) {
+            e.preventDefault();
+            cancelBtn.click();
+        }
+    };
+
+    modal.setAttribute("tabindex", "-1");
     modal.classList.remove("hidden");
     modal.classList.add("flex");
+    modal.focus();
+
     setTimeout(() => {
         box.classList.remove("scale-95");
         box.classList.add("scale-100");
     }, 10);
-}
 
 function closeAlert() {
     const modal = document.getElementById("alertModal");
@@ -695,7 +712,7 @@ async function getGuru(id, btn) {
         document.getElementById('tguru').classList.remove('col-span-full');
         document.getElementById('fguru').classList.remove('hidden');
         document.getElementById('not').classList.add('hidden');
-        document.getElementById('simpanGuru').textContent = 'Simpan';
+        document.getElementById('simpanGuru').innerHTML = '<i class="ph ph-bold ph-checks text-lg"></i> Simpan';
         document.getElementById('ket').textContent = 'Tambah Guru dan Pengguna';
     } else {
         const originalHTML = btn.innerHTML;
@@ -715,7 +732,7 @@ async function getGuru(id, btn) {
                 document.getElementById('tguru').classList.remove('col-span-full');
                 document.getElementById('fguru').classList.remove('hidden');
                 document.getElementById('not').classList.remove('hidden');
-                document.getElementById('simpanGuru').textContent = 'Update';
+                document.getElementById('simpanGuru').innerHTML = '<i class="ph ph-bold ph-checks text-lg"></i> Update';
                 document.getElementById('ket').textContent = 'Edit Guru dan Pengguna';
                 
             } else {
@@ -1189,37 +1206,60 @@ async function downloadKartuPDF(e) {
 }
 
 async function loadDaftarKelas() {
-    try {  
-        const selectIds = ["filter-kelas","filterManual","kelas","report-kelas","role-kelas"];
-        const res = await fetchAPI('getDaftarKelas', {});
-        if (!res.success) return;
+    try {
+        const selectIds = [ "filter-kelas", "filterManual", "kelas", "report-kelas", "role-kelas" ];
+
+        const res = await fetchAPI("getDaftarKelas", { token: TOKEN });
+
+        if (!res.success) {
+            showToast('Terjadi kesalahan server.', "error");
+            console.error("Terjadi Kesalahan", res.message);
+            return;
+        }
+
+        // Identifikasi role pengguna
+        const isAdmin = USER.role.toLowerCase() === "admin";
+
         selectIds.forEach(function(id) {
             const select = document.getElementById(id);
             if (!select) return;
+
             select.innerHTML = "";
-            const optionSemua = document.createElement("option");
-            if (id==="role-kelas") {
-                optionSemua.value = "admin";
-            } else {
-                optionSemua.value = "";
+
+            // Opsi Semua Kelas hanya untuk admin
+            if (isAdmin) {
+                const optionSemua = document.createElement("option");
+
+                optionSemua.value = id === "role-kelas" ? "admin" : "";
+                optionSemua.textContent = "Semua Kelas";
+
+                select.appendChild(optionSemua);
             }
-            
-            optionSemua.textContent = "Semua Kelas";
-            optionSemua.selected = true;
-            select.appendChild(optionSemua);
+
+            // Masukkan daftar kelas dari backend
             res.data.forEach(function(kelas) {
                 const option = document.createElement("option");
+
                 option.value = kelas;
-                option.textContent = "Kelas " + kelas;
+                option.textContent = id === "role-kelas" ? "Wali Kelas " + kelas : "Kelas " + kelas;
+
                 select.appendChild(option);
             });
-            select.value = "";
+
+            // Default selection
+            if (isAdmin) {
+                select.value = id === "role-kelas" ? "admin" : "";
+            } else if (res.data.length > 0) {
+                select.value = res.data[0];
+            }
         });
+
     } catch (err) {
-        showToast("Gagal mengambil daftar kelas:", "error");
-        console.error("Gagal mengambil daftar kelas:", err);
+        showToast("Gagal mengambil daftar kelas.", "error");
+        console.error(err);
     }
 }
+
 // ===============================================
 // MANUAL ABSENSI
 // ===============================================
