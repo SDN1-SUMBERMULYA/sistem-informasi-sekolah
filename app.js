@@ -10,6 +10,7 @@
 let TOKEN = null;
 let USR_NAME = null;
 let USR_ROLE = null;
+let KELAS = null\
 let chartAbsensi = null;
 let chartJumlahSiswa = null;
 let dataSemuaSiswa = [];
@@ -21,9 +22,6 @@ let siswaPerHalaman = 10;
 let html5QrCode = null;
 let tahunPelajaran = null;
 const qrCache = {};
-const KELAS = String(USR_ROLE || '').trim().toLowerCase() === 'admin'
-    ? ''
-    : String(USR_ROLE || '').replace(/wali kelas\s+/i, '').trim();
 
 // ===============================================
 // KONFIGURASI WEB APP URL 
@@ -91,6 +89,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 TOKEN = savedToken;
                 USR_NAME = res.nama;
                 USR_ROLE = res.role;
+                KELAS = KELAS = String(res.role || '').trim().toLowerCase() === 'admin'
+                ? ''
+                : String(res.role || '').replace(/wali kelas\s+/i, '').trim();
                 showApp(USR_NAME, USR_ROLE);
             } else {
                 sessionStorage.removeItem('loginToken');
