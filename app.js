@@ -705,7 +705,7 @@ async function editGuru(id, btn) {
             const res = await fetchAPI('getGuru', { token: TOKEN, id: id });
             if (res.success) {
                 const data = res.data;
-                const role = data.role.replace(/wali kelas\s+/i, '');
+                const role = String(data.role || '').replace(/wali kelas\s+/i, '').trim();
                 document.getElementById('userid').value = data.id || '';
                 document.getElementById('userlogin').value = data.username || '';
                 // document.getElementById('userpass').value = data.password || '';
