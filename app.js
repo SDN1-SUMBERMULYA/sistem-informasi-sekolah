@@ -463,6 +463,7 @@ function showAlert({
         box.classList.remove("scale-95");
         box.classList.add("scale-100");
     }, 10);
+}
 
 function closeAlert() {
     const modal = document.getElementById("alertModal");
