@@ -92,7 +92,7 @@ function renderAnnualCalendar() {
 
         const firstDay = new Date(calendarYear, month, 1).getDay();
         const lastDatePrevMonth = new Date(calendarYear, month, 0).getDate();
-
+        const lastDay = new Date(calendarYear, month + 1, 0).getDay();
         const totalDays = new Date(calendarYear, month + 1, 0).getDate();
 
         const isCurrentMonth =
@@ -124,7 +124,7 @@ function renderAnnualCalendar() {
             const prevDay = lastDatePrevMonth - i;
 
             daysHTML += `
-                <div class="text-center py-1 text-gray-400 bg-gray-50 rounded-lg">
+                <div class="flex items-center justify-center rounded-full text-xs transition text-gray-300">
                     ${prevDay}
                 </div>
             `;
@@ -202,6 +202,16 @@ function renderAnnualCalendar() {
 
         }
 
+        // ====================================
+        // SPASI SESUDAH TANGGAL 31
+        // ====================================
+        for (let i = 1; i <= 6 - lastDay; i++) {
+            daysHTML += `
+                <div class="flex items-center justify-center rounded-full text-xs transition text-gray-300">
+                    ${i}
+                </div>
+            `;
+        }
         // ====================================
         // DAFTAR HARI LIBUR BULAN INI
         // ====================================
