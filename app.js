@@ -303,7 +303,7 @@ async function executeLogout() {
                 showToast('Gagal Logout.', 'error');
             }
         },
-        onCancel: async function {}
+        onCancel: async function () {}
     });
 }
 
