@@ -105,9 +105,11 @@ function renderAnnualCalendar() {
         // ====================================
 
         dayNames.forEach(day => {
+            dayClass = day === 'Min' ? 'text-red-500' :
+                    day === 'Jum' ? 'text-green-600' : 'text-gray-900';
 
             daysHTML += `
-                <div class="text-center text-[10px] font-semibold text-gray-400 py-1">
+                <div class="text-center text-xs font-semibold py-1 ${dayClass}">
                     ${day}
                 </div>
             `;
