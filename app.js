@@ -499,6 +499,196 @@ function closeAlert() {
     }, 200);
 }
 
+// ===============================================
+// DATA SISWA LOGIC
+// ===============================================
+async function getSemuaSiswa(kelas, callback) {
+    document.getElementById('loadtabel').classList.remove('hidden');
+    try {
+        const res = await fetchAPI('getSemuaSiswa', { token: TOKEN, kelas: kelas });
+        if (res.success) {
+            jumlahTotalSiswa = res.jumlahSiswa;
+            dataSemuaSiswa = res.data;
+            tabelSiswa(dataSemuaSiswa);
+            renderChartJumlahSiswa();
+            if (typeof callback === 'function') callback();
+        } else {
+            showToast(res.message, 'error');
+        }
+    } catch(err) {
+        showToast('Gagal mengambil data siswa.', 'error');
+        console.error(err);
+    }
+    document.getElementById('loadtabel').classList.add('hidden');
+}
+
+function tabelSiswa(data) {
+    dataSiswaGlobal = data || [];
+    halamanSaatIni = 1;
+    renderTabelSiswa();
+}
+
+function renderTabelSiswa() {
+    const table = document.querySelector('#dataSiswa');
+    const btnTampilSemua = document.getElementById('tampilSemuaQR');
+    
+    const totalData = dataSiswaGlobal.length;
+    const totalHalaman = Math.ceil(totalData / siswaPerHalaman);
+
+    if (halamanSaatIni > totalHalaman && totalHalaman > 0) halamanSaatIni = totalHalaman;
+
+    table.innerHTML = `
+        <thead class="bg-green-800 text-white">
+            <tr class="h-10">
+                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">NO</th>
+                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Nama Siswa</th>
+                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">NISN</th>
+                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">L/P</th>
+                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Kelas</th>
+                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold">Aksi</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 bg-white"></tbody>
+    `;
+
+    const tbody = table.querySelector('tbody');
+
+    if (totalData === 0) {
+        btnTampilSemua.classList.add('hidden');
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-gray-500">Tidak ada data ditemukan.</td></tr>`;
+        renderPagination(0);
+        return;
+    }
+
+    btnTampilSemua.classList.remove('hidden');
+
+    const mulai = (halamanSaatIni - 1) * siswaPerHalaman;
+    const akhir = mulai + siswaPerHalaman;
+    const dataHalaman = dataSiswaGlobal.slice(mulai, akhir);
+
+    dataHalaman.forEach((s, index) => {
+        const nomor = mulai + index + 1;
+        const tr = document.createElement('tr');
+        tr.className = index % 2 === 0 ? "bg-gray-50" : "bg-white";
+        
+        const cssjk = s.jk === "L" ? "bg-blue-100 text-blue-800" : "bg-pink-100 text-pink-800";
+        const jk = s.jk === "L" ? "Laki - Laki" : "Perempuan";
+        const nis = s.nis ? s.nis : "-";
+
+        tr.innerHTML = `
+            <td class="px-4 py-3 text-sm text-gray-700 border-r border-gray-100 font-medium">${nomor}</td>
+            <td class="px-4 py-3 border-r border-gray-100">
+                <div class="text-sm font-bold text-gray-900">${capitalizeWords(s.nama)}</div>
+                <div class="text-xs text-gray-500 mt-0.5">NIS: ${nis}</div>
+            </td>
+            <td class="px-4 py-3 text-sm text-gray-600 border-r border-gray-100 font-mono">${s.id}</td>
+            <td class="px-4 py-3 text-sm border-r border-gray-100">
+                <span class="inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${cssjk}">${jk}</span>
+            </td>
+            <td class="px-4 py-3 text-sm text-gray-700 border-r border-gray-100 font-medium">${s.kelas}</td>
+            <td class="px-4 py-3 text-sm">
+                <button onclick="showQR('${s.id}', '${s.nama}', '${s.jk}', '${s.kelas}')" class="inline-flex items-center px-3 py-1.5 border border-green-700 shadow-sm text-xs font-semibold rounded-md text-green-800 bg-white hover:bg-green-50 focus:outline-none transition-colors">
+                    <i class="mr-1.5 ph ph-qr-code text-base"></i>Lihat QR
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    renderPagination(totalData);
+}
+
+function renderPagination(totalData) {
+    const totalHalaman = Math.ceil(totalData / siswaPerHalaman);
+    const container = document.getElementById('paginationContainer');
+    
+    if (totalData === 0) {
+        container.innerHTML = '';
+        return;
+    }
+
+    const mulaiData = (halamanSaatIni - 1) * siswaPerHalaman + 1;
+    const akhirData = Math.min(halamanSaatIni * siswaPerHalaman, totalData);
+    const pilihanValue = [10, 20, 30, 50, 100];
+
+    const selectHtml = `
+        <div class="flex items-center space-x-2">
+            <span class="text-xs text-gray-500">Tampil:</span>
+            <select id="tampilPerHalaman" class="text-xs border-gray-300 rounded-md py-1 pl-2 pr-6 focus:ring-green-900 focus:border-green-900">
+                ${pilihanValue.map(jml => `<option value="${jml}" ${jml === siswaPerHalaman ? 'selected' : ''}>${jml}</option>`).join('')}
+            </select>
+        </div>
+    `;
+
+    const infoHtml = `<div class="text-xs text-gray-500">Menampilkan <span class="font-medium text-gray-900">${mulaiData} - ${akhirData}</span> dari <span class="font-medium text-gray-900">${totalData}</span></div>`;
+
+    const btnPrev = `<button onclick="gantiHalaman(${halamanSaatIni - 1})" ${halamanSaatIni === 1 ? 'disabled' : ''} class="relative inline-flex items-center rounded-l-md px-2 py-1.5 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:bg-gray-100 disabled:text-gray-300"><i class="ph ph-caret-left"></i></button>`;
+    const btnNext = `<button onclick="gantiHalaman(${halamanSaatIni + 1})" ${halamanSaatIni === totalHalaman ? 'disabled' : ''} class="relative inline-flex items-center rounded-r-md px-2 py-1.5 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:bg-gray-100 disabled:text-gray-300"><i class="ph ph-caret-right"></i></button>`;
+
+    container.innerHTML = `
+        <div class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+            <div class="flex flex-1 justify-between sm:hidden">
+                <button onclick="gantiHalaman(${halamanSaatIni - 1})" ${halamanSaatIni === 1 ? 'disabled' : ''} class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Previous</button>
+                <button onclick="gantiHalaman(${halamanSaatIni + 1})" ${halamanSaatIni === totalHalaman ? 'disabled' : ''} class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Next</button>
+            </div>
+            <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                <div class="flex items-center gap-4">
+                    ${selectHtml}
+                    ${infoHtml}
+                </div>
+                <div>
+                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                        ${btnPrev}
+                        ${buatTombolHalaman(totalHalaman)}
+                        ${btnNext}
+                    </nav>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function buatTombolHalaman(totalHalaman) {
+    const aktif = halamanSaatIni;
+    const halamanTampil = new Set();
+
+    for (let i = 1; i <= Math.min(3, totalHalaman); i++) halamanTampil.add(i);
+    for (let i = Math.max(1, totalHalaman - 1); i <= totalHalaman; i++) halamanTampil.add(i);
+    for (let i = Math.max(1, aktif - 1); i <= Math.min(totalHalaman, aktif + 1); i++) halamanTampil.add(i);
+
+    const nomor = [...halamanTampil].sort((a, b) => a - b);
+    let html = '';
+
+    for (let i = 0; i < nomor.length; i++) {
+        const n = nomor[i];
+        const sebelumnya = nomor[i - 1];
+        if (sebelumnya !== undefined && n - sebelumnya > 1) {
+            if (n - sebelumnya === 2) {
+                html += buatTombolNomor(sebelumnya + 1, aktif);
+            } else {
+                html += `<span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 focus:outline-offset-0">...</span>`;
+            }
+        }
+        html += buatTombolNomor(n, aktif);
+    }
+    return html;
+}
+
+function buatTombolNomor(n, aktif) {
+    if (n === aktif) {
+        return `<button onclick="gantiHalaman(${n})" aria-current="page" class="relative z-10 inline-flex items-center bg-green-800 px-3.5 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-900">${n}</button>`;
+    }
+    return `<button onclick="gantiHalaman(${n})" class="relative inline-flex items-center px-3.5 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">${n}</button>`;
+}
+
+function gantiHalaman(halaman) {
+    const totalHalaman = Math.ceil(dataSiswaGlobal.length / siswaPerHalaman);
+    if (halaman < 1 || halaman > totalHalaman) return;
+    halamanSaatIni = halaman;
+    renderTabelSiswa();
+    document.querySelector('#dataSiswa')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
   // ------------------- KEHADIRAN MANUAL (Sakit/Izin/Alfa) -------------------
   async function loadSiswaBelumAbsen(kls) {
     try {
@@ -844,195 +1034,6 @@ document.getElementById('simpanGuru').addEventListener('click', async function()
         btn.innerHTML = oribtn;
     }
 });
-// ===============================================
-// DATA SISWA LOGIC
-// ===============================================
-async function getSemuaSiswa(kelas, callback) {
-    document.getElementById('loadtabel').classList.remove('hidden');
-    try {
-        const res = await fetchAPI('getSemuaSiswa', { token: TOKEN, kelas: kelas });
-        if (res.success) {
-            jumlahTotalSiswa = res.jumlahSiswa;
-            dataSemuaSiswa = res.data;
-            tabelSiswa(dataSemuaSiswa);
-            renderChartJumlahSiswa();
-            if (typeof callback === 'function') callback();
-        } else {
-            showToast(res.message, 'error');
-        }
-    } catch(err) {
-        showToast('Gagal mengambil data siswa.', 'error');
-        console.error(err);
-    }
-    document.getElementById('loadtabel').classList.add('hidden');
-}
-
-function tabelSiswa(data) {
-    dataSiswaGlobal = data || [];
-    halamanSaatIni = 1;
-    renderTabelSiswa();
-}
-
-function renderTabelSiswa() {
-    const table = document.querySelector('#dataSiswa');
-    const btnTampilSemua = document.getElementById('tampilSemuaQR');
-    
-    const totalData = dataSiswaGlobal.length;
-    const totalHalaman = Math.ceil(totalData / siswaPerHalaman);
-
-    if (halamanSaatIni > totalHalaman && totalHalaman > 0) halamanSaatIni = totalHalaman;
-
-    table.innerHTML = `
-        <thead class="bg-green-800 text-white">
-            <tr class="h-10">
-                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">NO</th>
-                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Nama Siswa</th>
-                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">NISN</th>
-                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">L/P</th>
-                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold border-r border-green-700">Kelas</th>
-                <th scope="col" class="px-4 py-2 text-left text-sm font-semibold">Aksi</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-200 bg-white"></tbody>
-    `;
-
-    const tbody = table.querySelector('tbody');
-
-    if (totalData === 0) {
-        btnTampilSemua.classList.add('hidden');
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-gray-500">Tidak ada data ditemukan.</td></tr>`;
-        renderPagination(0);
-        return;
-    }
-
-    btnTampilSemua.classList.remove('hidden');
-
-    const mulai = (halamanSaatIni - 1) * siswaPerHalaman;
-    const akhir = mulai + siswaPerHalaman;
-    const dataHalaman = dataSiswaGlobal.slice(mulai, akhir);
-
-    dataHalaman.forEach((s, index) => {
-        const nomor = mulai + index + 1;
-        const tr = document.createElement('tr');
-        tr.className = index % 2 === 0 ? "bg-gray-50" : "bg-white";
-        
-        const cssjk = s.jk === "L" ? "bg-blue-100 text-blue-800" : "bg-pink-100 text-pink-800";
-        const jk = s.jk === "L" ? "Laki - Laki" : "Perempuan";
-        const nis = s.nis ? s.nis : "-";
-
-        tr.innerHTML = `
-            <td class="px-4 py-3 text-sm text-gray-700 border-r border-gray-100 font-medium">${nomor}</td>
-            <td class="px-4 py-3 border-r border-gray-100">
-                <div class="text-sm font-bold text-gray-900">${capitalizeWords(s.nama)}</div>
-                <div class="text-xs text-gray-500 mt-0.5">NIS: ${nis}</div>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-600 border-r border-gray-100 font-mono">${s.id}</td>
-            <td class="px-4 py-3 text-sm border-r border-gray-100">
-                <span class="inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${cssjk}">${jk}</span>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-700 border-r border-gray-100 font-medium">${s.kelas}</td>
-            <td class="px-4 py-3 text-sm">
-                <button onclick="showQR('${s.id}', '${s.nama}', '${s.jk}', '${s.kelas}')" class="inline-flex items-center px-3 py-1.5 border border-green-700 shadow-sm text-xs font-semibold rounded-md text-green-800 bg-white hover:bg-green-50 focus:outline-none transition-colors">
-                    <i class="mr-1.5 ph ph-qr-code text-base"></i>Lihat QR
-                </button>
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
-
-    renderPagination(totalData);
-}
-
-function renderPagination(totalData) {
-    const totalHalaman = Math.ceil(totalData / siswaPerHalaman);
-    const container = document.getElementById('paginationContainer');
-    
-    if (totalData === 0) {
-        container.innerHTML = '';
-        return;
-    }
-
-    const mulaiData = (halamanSaatIni - 1) * siswaPerHalaman + 1;
-    const akhirData = Math.min(halamanSaatIni * siswaPerHalaman, totalData);
-    const pilihanValue = [10, 20, 30, 50, 100];
-
-    const selectHtml = `
-        <div class="flex items-center space-x-2">
-            <span class="text-xs text-gray-500">Tampil:</span>
-            <select id="tampilPerHalaman" class="text-xs border-gray-300 rounded-md py-1 pl-2 pr-6 focus:ring-green-900 focus:border-green-900">
-                ${pilihanValue.map(jml => `<option value="${jml}" ${jml === siswaPerHalaman ? 'selected' : ''}>${jml}</option>`).join('')}
-            </select>
-        </div>
-    `;
-
-    const infoHtml = `<div class="text-xs text-gray-500">Menampilkan <span class="font-medium text-gray-900">${mulaiData} - ${akhirData}</span> dari <span class="font-medium text-gray-900">${totalData}</span></div>`;
-
-    const btnPrev = `<button onclick="gantiHalaman(${halamanSaatIni - 1})" ${halamanSaatIni === 1 ? 'disabled' : ''} class="relative inline-flex items-center rounded-l-md px-2 py-1.5 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:bg-gray-100 disabled:text-gray-300"><i class="ph ph-caret-left"></i></button>`;
-    const btnNext = `<button onclick="gantiHalaman(${halamanSaatIni + 1})" ${halamanSaatIni === totalHalaman ? 'disabled' : ''} class="relative inline-flex items-center rounded-r-md px-2 py-1.5 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:bg-gray-100 disabled:text-gray-300"><i class="ph ph-caret-right"></i></button>`;
-
-    container.innerHTML = `
-        <div class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-            <div class="flex flex-1 justify-between sm:hidden">
-                <button onclick="gantiHalaman(${halamanSaatIni - 1})" ${halamanSaatIni === 1 ? 'disabled' : ''} class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Previous</button>
-                <button onclick="gantiHalaman(${halamanSaatIni + 1})" ${halamanSaatIni === totalHalaman ? 'disabled' : ''} class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Next</button>
-            </div>
-            <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-                <div class="flex items-center gap-4">
-                    ${selectHtml}
-                    ${infoHtml}
-                </div>
-                <div>
-                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-                        ${btnPrev}
-                        ${buatTombolHalaman(totalHalaman)}
-                        ${btnNext}
-                    </nav>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function buatTombolHalaman(totalHalaman) {
-    const aktif = halamanSaatIni;
-    const halamanTampil = new Set();
-
-    for (let i = 1; i <= Math.min(3, totalHalaman); i++) halamanTampil.add(i);
-    for (let i = Math.max(1, totalHalaman - 1); i <= totalHalaman; i++) halamanTampil.add(i);
-    for (let i = Math.max(1, aktif - 1); i <= Math.min(totalHalaman, aktif + 1); i++) halamanTampil.add(i);
-
-    const nomor = [...halamanTampil].sort((a, b) => a - b);
-    let html = '';
-
-    for (let i = 0; i < nomor.length; i++) {
-        const n = nomor[i];
-        const sebelumnya = nomor[i - 1];
-        if (sebelumnya !== undefined && n - sebelumnya > 1) {
-            if (n - sebelumnya === 2) {
-                html += buatTombolNomor(sebelumnya + 1, aktif);
-            } else {
-                html += `<span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 focus:outline-offset-0">...</span>`;
-            }
-        }
-        html += buatTombolNomor(n, aktif);
-    }
-    return html;
-}
-
-function buatTombolNomor(n, aktif) {
-    if (n === aktif) {
-        return `<button onclick="gantiHalaman(${n})" aria-current="page" class="relative z-10 inline-flex items-center bg-green-800 px-3.5 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-900">${n}</button>`;
-    }
-    return `<button onclick="gantiHalaman(${n})" class="relative inline-flex items-center px-3.5 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">${n}</button>`;
-}
-
-function gantiHalaman(halaman) {
-    const totalHalaman = Math.ceil(dataSiswaGlobal.length / siswaPerHalaman);
-    if (halaman < 1 || halaman > totalHalaman) return;
-    halamanSaatIni = halaman;
-    renderTabelSiswa();
-    document.querySelector('#dataSiswa')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
 
 // ===============================================
 // QR CODE & KARTU PELAJAR
