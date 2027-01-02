@@ -129,17 +129,13 @@ function renderAnnualCalendar() {
                 </div>
             `;
         }
-        // for (let i = 0; i < firstDay; i++) {
-
-        //     daysHTML += `<div></div>`;
-
-        // }
 
         // ====================================
         // TANGGAL
         // ====================================
 
         for (let day = 1; day <= totalDays; day++) {
+            const isAdmin = String(USR_ROLE || '').trim().toLowerCase() === 'admin';
 
             const dateKey = formatDateKey(calendarYear, month, day);
             const dateObj = new Date(calendarYear, month, day);
@@ -186,17 +182,13 @@ function renderAnnualCalendar() {
 
             daysHTML += `
                 <div class="flex items-center justify-center group relative">
-
                     <button
                         type="button"
-                        onclick="openHolidayModal('${dateKey}')"
+                        ${isAdmin ? `onclick="openHolidayModal('${dateKey}')"` : ''}
                         title="${holidayTitle}"
                         class="w-7 h-7 flex items-center justify-center rounded-full text-xs transition ${style}">
-
                         ${day}
-
                     </button>
-
                 </div>
             `;
 
