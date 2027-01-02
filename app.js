@@ -249,15 +249,15 @@ async function handleLogin() {
             btnIcon.className = 'ph ph-check-circle text-lg mr-3';
         } else {
             showToast(res.message, 'error');
-            btnText.textContent = 'Masuk Sekarang';
-            btnIcon.className = 'ph ph-sign-in text-lg mr-3';
         }
     } catch (err) {
         showToast(err.message, 'error');
+    } finally {
         btnText.textContent = 'Masuk Sekarang';
         btnIcon.className = 'ph ph-sign-in text-lg mr-3';
+        btn.disabled = false;
+        ['namauser', 'passuser'].forEach(id => {document.getElementById(id).value = '';});
     }
-    btn.disabled = false;
 }
 
 async function executeLogout() {
