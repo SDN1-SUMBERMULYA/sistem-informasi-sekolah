@@ -91,6 +91,7 @@ function renderAnnualCalendar() {
     for (let month = 0; month < 12; month++) {
 
         const firstDay = new Date(calendarYear, month, 1).getDay();
+        const lastDatePrevMonth = new Date(calendarYear, month, 0).getDate();
 
         const totalDays = new Date(calendarYear, month + 1, 0).getDate();
 
@@ -119,12 +120,20 @@ function renderAnnualCalendar() {
         // ====================================
         // SPASI SEBELUM TANGGAL 1
         // ====================================
+        for (let i = firstDay - 1; i >= 0; i--) {
+            const prevDay = lastDatePrevMonth - i;
 
-        for (let i = 0; i < firstDay; i++) {
-
-            daysHTML += `<div></div>`;
-
+            daysHTML += `
+                <div class="text-center py-1 text-gray-400 bg-gray-50 rounded-lg">
+                    ${prevDay}
+                </div>
+            `;
         }
+        // for (let i = 0; i < firstDay; i++) {
+
+        //     daysHTML += `<div></div>`;
+
+        // }
 
         // ====================================
         // TANGGAL
