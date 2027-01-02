@@ -86,12 +86,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         try {
             const res = await fetchAPI('checkSession', { token: savedToken });
             if (res.success) {
+                const isAdmin = String(res.role || '').trim().toLowerCase() === 'admin';
                 TOKEN = savedToken;
                 USR_NAME = res.nama;
                 USR_ROLE = res.role;
-                KELAS = String(res.role || '').trim().toLowerCase() === 'admin'
-                ? ''
-                : String(res.role || '').replace(/wali kelas\s+/i, '').trim();
+                KELAS = isAdmin ? '' : String(res.role || '').replace(/wali kelas\s+/i, '').trim();
+
+                if (!isAdmin) {
+                    ['tab-settings','tab-guru'].forEach(id => {
+                        document.getElementById(id)?.classList.add('hidden');
+                    });
+                }
                 showApp(USR_NAME, USR_ROLE);
             } else {
                 sessionStorage.removeItem('loginToken');
@@ -106,8 +111,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Listener Password Enter
-    document.getElementById('passuser').addEventListener('keyup', (e) => {
-        if (e.key === 'Enter') handleLogin();
+    document.querySelectorAll('#username, #passuser').forEach(el => {
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                el.blur();
+                handleLogin();
+            }
+        });
     });
 
     // Setup Tanggal Default
@@ -221,9 +232,17 @@ async function handleLogin() {
     try {
         const res = await fetchAPI('login', { username, password });
         if (res.success) {
+            const isAdmin = String(res.role || '').trim().toLowerCase() === 'admin';
             TOKEN = res.token;
-            USR_ROLE = res.role;
             USR_NAME = res.nama;
+            USR_ROLE = res.role;
+            KELAS = isAdmin ? '' : String(res.role || '').replace(/wali kelas\s+/i, '').trim();
+
+            if (!isAdmin) {
+                ['tab-settings','tab-guru'].forEach(id => {
+                    document.getElementById(id)?.classList.add('hidden');
+                });
+            }
             sessionStorage.setItem('loginToken', TOKEN);
             showApp(USR_NAME, USR_ROLE);
             btnText.textContent = 'Login Berhasil';
@@ -1582,7 +1601,7 @@ function tampilkanAbsensi(res) {
                 <td class="px-3 py-2 font-medium text-gray-800">${escapeHTML(r.tanggal)}</td>
                 <td class="px-3 py-2 text-gray-600">${escapeHTML(r.jam)}</td>
                 <td class="px-3 py-2 font-mono text-gray-500">${escapeHTML(r.id)}</td>
-                <td class="px-3 py-2 font-semibold text-gray-900">${escapeHTML(r.nama)}</td>
+                <td class="px-3 py-2 font-semibold text-gray-900">${capitalizeWords(escapeHTML(r.nama))}</td>
                 <td class="px-3 py-2 text-center text-gray-700">${escapeHTML(r.kelas)}</td>
                 <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${badge}">${escapeHTML(r.status)}</span></td>
             </tr>`;
