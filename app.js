@@ -245,8 +245,7 @@ async function handleLogin() {
             }
             sessionStorage.setItem('loginToken', TOKEN);
             showApp(USR_NAME, USR_ROLE);
-            btnText.textContent = 'Login Berhasil';
-            btnIcon.className = 'ph ph-check-circle text-lg mr-3';
+            showToast('Login Berhasil!', 'success');
         } else {
             showToast(res.message, 'error');
         }
