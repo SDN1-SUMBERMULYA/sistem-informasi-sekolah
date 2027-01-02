@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Listener Password Enter
-    document.querySelectorAll('#username, #passuser').forEach(el => {
+    document.querySelectorAll('#namauser, #passuser').forEach(el => {
         el.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
@@ -260,57 +260,51 @@ async function handleLogin() {
     btn.disabled = false;
 }
 
-function showLogoutConfirm() {
-    const modal = document.getElementById('logout-confirm');
-    const content = document.getElementById('logout-modal-content');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    void modal.offsetWidth; // trigger reflow
-    modal.classList.remove('opacity-0');
-    content.classList.remove('scale-95');
-}
-
-function hideLogoutConfirm() {
-    const modal = document.getElementById('logout-confirm');
-    const content = document.getElementById('logout-modal-content');
-    modal.classList.add('opacity-0');
-    content.classList.add('scale-95');
-    setTimeout(() => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    }, 300);
-}
-
 async function executeLogout() {
-    hideLogoutConfirm();
-    setTimeout(() => {
-        const dashboard = document.getElementById('dashboard-wrapper');
-        dashboard.classList.add('hidden');
-        dashboard.classList.remove('flex');
-        
-        const loginScreen = document.getElementById('login-screen');
-        loginScreen.classList.remove('hidden');
-        
-        document.getElementById('login-text').textContent = 'Masuk Sekarang';
-        document.getElementById('login-icon').className = 'ph ph-sign-in text-lg mr-3';
+    showAlert({
+        type: "question",
+        title: "Konfirmasi Keluar",
+        message: 'Apakah Anda yakin ingin mengakhiri sesi saat ini?',
+        okText: "Keluar",
+        cancelText: "Batal",
+        showCancel: true,
+        onOk: async function () {
+            setTimeout(() => {
+                const dashboard = document.getElementById('dashboard-wrapper');
+                dashboard.classList.add('hidden');
+                dashboard.classList.remove('flex');
+                
+                const loginScreen = document.getElementById('login-screen');
+                loginScreen.classList.remove('hidden');
+                
+                document.getElementById('login-text').textContent = 'Masuk Sekarang';
+                document.getElementById('login-icon').className = 'ph ph-sign-in text-lg mr-3';
 
-        if (window.innerWidth < 768 && !document.getElementById('sidebar').classList.contains('hidden')) {
-            toggleSidebar();
-        }
-    }, 300);
-    
-    // Background logout
-    fetchAPI('logout', { token: TOKEN }).catch(console.error);
-    
-    sessionStorage.removeItem('loginToken');
-    sessionStorage.removeItem('activeTab');
-    TOKEN = null;
-    USR_NAME = null;
-    USR_ROLE = null;
-        
-    if (html5QrCode) {
-        html5QrCode.stop().catch(() => {});
-    }
+                if (window.innerWidth < 768 && !document.getElementById('sidebar').classList.contains('hidden')) {
+                    toggleSidebar();
+                }
+            }, 300);
+            try {
+                const res = await fetchAPI('logout', { token: TOKEN });
+                if (res.success) {
+                    sessionStorage.removeItem('loginToken');
+                    sessionStorage.removeItem('activeTab');
+                    TOKEN = null;
+                    USR_NAME = null;
+                    USR_ROLE = null;
+                    KELAS = null;
+                    
+                    if (html5QrCode) {
+                        html5QrCode.stop().catch(() => {});
+                    }
+                }
+            } catch (err){
+                console.error(err);
+                showToast('Gagal Logout.', 'error');
+            }
+        },
+        onCancel: async function {}
+    });
 }
 
 // ===============================================
@@ -512,8 +506,6 @@ async function getSemuaSiswa(kelas, callback) {
             tabelSiswa(dataSemuaSiswa);
             renderChartJumlahSiswa();
             if (typeof callback === 'function') callback();
-            console.log('jumlahTotalSiswa='+jumlahTotalSiswa)
-            console.log('res.jumlahSiswa='+res.jumlahSiswa)
         } else {
             showToast(res.message, 'error');
         }
@@ -701,8 +693,6 @@ function gantiHalaman(halaman) {
             const jumlahBelumAbsen = res.data.length;
             renderManualTable(res.data, tanggal);
             updateChartAbsensi(jumlahTotalSiswa,jumlahBelumAbsen);
-            console.log('jumlahBelumAbsen='+jumlahBelumAbsen)
-            console.log('es.data.length='+res.data.length)
         } else {
             console.error("Terjadi Kesalahan BelumAbsen", res);
         }
