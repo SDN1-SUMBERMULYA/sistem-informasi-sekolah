@@ -133,11 +133,9 @@ function renderAnnualCalendar() {
         for (let day = 1; day <= totalDays; day++) {
 
             const dateKey = formatDateKey(calendarYear, month, day);
-
             const dateObj = new Date(calendarYear, month, day);
-
             const isSunday = dateObj.getDay() === 0;
-
+            const isFriday = dateObj.getDay() === 5;
             const isToday =
                 today.getFullYear() === calendarYear &&
                 today.getMonth() === month &&
@@ -154,7 +152,7 @@ function renderAnnualCalendar() {
                 : "Klik untuk mengatur hari libur";
 
             // Warna tanggal
-            let style = "text-gray-700 hover:bg-green-50";
+            let style = "text-gray-700 hover:bg-gray-200";
 
             if (hasHoliday) {
 
@@ -162,12 +160,19 @@ function renderAnnualCalendar() {
 
             } else if (isSunday) {
 
-                style = "text-red-600 hover:bg-red-50";
+                style = "text-red-600 hover:bg-red-100";
+
+            } else if (isFriday) {
+
+                style = "text-green-600 hover:bg-green-200";
 
             } else if (isToday) {
 
                 style = "bg-green-700 text-white";
 
+            }
+            if (isToday) {
+                style += " ring-1 ring-green-900 ring-inset";
             }
 
             daysHTML += `
