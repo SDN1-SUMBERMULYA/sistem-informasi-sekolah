@@ -512,6 +512,8 @@ async function getSemuaSiswa(kelas, callback) {
             tabelSiswa(dataSemuaSiswa);
             renderChartJumlahSiswa();
             if (typeof callback === 'function') callback();
+            console.log('jumlahTotalSiswa='+jumlahTotalSiswa)
+            console.log('res.jumlahSiswa='+res.jumlahSiswa)
         } else {
             showToast(res.message, 'error');
         }
@@ -699,6 +701,8 @@ function gantiHalaman(halaman) {
             const jumlahBelumAbsen = res.data.length;
             renderManualTable(res.data, tanggal);
             updateChartAbsensi(jumlahTotalSiswa,jumlahBelumAbsen);
+            console.log('jumlahBelumAbsen='+jumlahBelumAbsen)
+            console.log('es.data.length='+res.data.length)
         } else {
             console.error("Terjadi Kesalahan BelumAbsen", res);
         }
